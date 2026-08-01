@@ -1,0 +1,44 @@
+---
+const today = new Date();
+---
+
+<footer>
+	<div class="inner">
+		<span>&copy; {today.getFullYear()} z1lyA · 用 Astro 构建</span>
+		<div class="social-links">
+			<a href="https://github.com/z1lyA" target="_blank" rel="noopener">GitHub</a>
+		</div>
+	</div>
+</footer>
+
+<style>
+	footer {
+		padding: 2.5em 1em 4em 1em;
+		color: var(--fg-muted);
+		font-size: 0.9em;
+	}
+	.inner {
+		max-width: 960px;
+		margin: 0 auto;
+		display: flex;
+		justify-content: space-between;
+		align-items: center;
+		border-top: 1px solid var(--card-border);
+		padding-top: 1.5em;
+	}
+	.social-links a {
+		text-decoration: none;
+		color: var(--fg-muted);
+		transition: color 0.2s ease;
+	}
+	.social-links a:hover {
+		color: var(--accent);
+	}
+	@media (max-width: 720px) {
+		.inner {
+			flex-direction: column;
+			gap: 0.8em;
+			text-align: center;
+		}
+	}
+</style>

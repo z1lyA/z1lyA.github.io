@@ -1,0 +1,206 @@
+/*
+  全局样式 — 干净为底 + 关键处精致动效（风格 C）
+  深色模式：通过 <html class="dark"> 切换，变量在此覆盖
+*/
+
+:root {
+	--accent: #3b6cf6;
+	--accent-dark: #1e3aaf;
+	--black: 17, 20, 28;
+	--gray: 96, 115, 159;
+	--gray-light: 229, 233, 240;
+	--gray-dark: 34, 41, 57;
+	--gray-gradient: rgba(var(--gray-light), 50%), #fff;
+
+	--bg: #ffffff;
+	--fg: rgb(var(--gray-dark));
+	--fg-muted: rgb(var(--gray));
+	--card-bg: rgba(255, 255, 255, 0.72);
+	--card-border: rgba(17, 20, 28, 0.08);
+	--box-shadow:
+		0 2px 6px rgba(var(--gray), 25%), 0 8px 24px rgba(var(--gray), 33%),
+		0 16px 32px rgba(var(--gray), 33%);
+	--radius: 16px;
+}
+
+:root.dark {
+	--black: 232, 236, 243;
+	--gray: 150, 165, 188;
+	--gray-light: 28, 32, 41;
+	--gray-dark: 205, 214, 228;
+	--gray-gradient: #11141a, #0d0f14;
+
+	--bg: #0d0f14;
+	--fg: rgb(var(--gray-dark));
+	--fg-muted: rgb(var(--gray));
+	--card-bg: rgba(255, 255, 255, 0.045);
+	--card-border: rgba(255, 255, 255, 0.09);
+	--box-shadow:
+		0 2px 8px rgba(0, 0, 0, 45%), 0 12px 32px rgba(0, 0, 0, 55%);
+	--accent: #6b93ff;
+}
+
+* {
+	box-sizing: border-box;
+}
+
+html {
+	scroll-behavior: smooth;
+}
+
+body {
+	font-family: var(--font-atkinson), system-ui, sans-serif;
+	margin: 0;
+	padding: 0;
+	text-align: left;
+	background: var(--bg);
+	color: var(--fg);
+	word-wrap: break-word;
+	overflow-wrap: break-word;
+	font-size: 18px;
+	line-height: 1.75;
+	transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+main {
+	width: 960px;
+	max-width: calc(100% - 2em);
+	margin: auto;
+	padding: 2.5em 1em 4em;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+	margin: 0 0 0.5rem 0;
+	color: rgb(var(--black));
+	line-height: 1.2;
+}
+h1 {
+	font-size: 2.6em;
+}
+h2 {
+	font-size: 2em;
+}
+h3 {
+	font-size: 1.6em;
+}
+h4 {
+	font-size: 1.25em;
+}
+strong,
+b {
+	font-weight: 700;
+}
+a {
+	color: var(--accent);
+	transition: color 0.2s ease;
+}
+a:hover {
+	color: var(--accent-dark);
+}
+p {
+	margin-bottom: 1em;
+}
+.prose p {
+	margin-bottom: 1.6em;
+}
+textarea,
+input {
+	font-size: 16px;
+}
+table {
+	width: 100%;
+	border-collapse: collapse;
+}
+img {
+	max-width: 100%;
+	height: auto;
+	border-radius: 10px;
+}
+code {
+	padding: 2px 6px;
+	background-color: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: 6px;
+	font-size: 0.9em;
+}
+pre {
+	padding: 1.4em;
+	border-radius: 12px;
+	overflow-x: auto;
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+}
+pre > code {
+	all: unset;
+}
+blockquote {
+	border-left: 4px solid var(--accent);
+	padding: 0 0 0 20px;
+	margin: 0;
+	font-size: 1.15em;
+	color: var(--fg-muted);
+}
+hr {
+	border: none;
+	border-top: 1px solid var(--card-border);
+}
+
+/* 通用卡片（作品索引 / 文章列表） */
+.card {
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: var(--radius);
+	backdrop-filter: blur(12px);
+	-webkit-backdrop-filter: blur(12px);
+	transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1),
+		box-shadow 0.3s ease, border-color 0.3s ease;
+	overflow: hidden;
+}
+.card:hover {
+	transform: translateY(-4px);
+	box-shadow: var(--box-shadow);
+	border-color: var(--accent);
+}
+
+/* 进场淡入（用于 hero / 区块） */
+@keyframes fadeUp {
+	from {
+		opacity: 0;
+		transform: translateY(16px);
+	}
+	to {
+		opacity: 1;
+		transform: translateY(0);
+	}
+}
+.fade-up {
+	animation: fadeUp 0.7s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@media (max-width: 720px) {
+	body {
+		font-size: 16px;
+	}
+	main {
+		padding: 1.2em 1em 3em;
+	}
+}
+
+.sr-only {
+	border: 0;
+	padding: 0;
+	margin: 0;
+	position: absolute !important;
+	height: 1px;
+	width: 1px;
+	overflow: hidden;
+	clip: rect(1px 1px 1px 1px);
+	clip: rect(1px, 1px, 1px, 1px);
+	clip-path: inset(50%);
+	white-space: nowrap;
+}

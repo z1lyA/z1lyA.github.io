@@ -1,0 +1,189 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import FormattedDate from '../components/FormattedDate.astro';
+import { getCollection } from 'astro:content';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+
+const posts = (await getCollection('blog')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+const categories = [
+	{ key: '文章', desc: '课程论文整理 · skill 分享 · 随笔' },
+	{ key: '地图', desc: '地图作品与图解说明' },
+	{ key: '仓库', desc: 'GitHub 开源项目' },
+];
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<section class="hero fade-up">
+				<h1>z1lyA 的空间</h1>
+				<p class="lead">GIS · GeoAI · 代码与思考。这里收录我的课程论文整理、地图作品与 GitHub 项目。</p>
+				<div class="hero-actions">
+					<a class="btn" href="/blog">浏览文章</a>
+					<a class="btn ghost" href="/works">查看作品</a>
+				</div>
+			</section>
+
+			<section class="cats">
+				{
+					categories.map((c) => (
+						<a class="card cat-card" href={`/works#${c.key}`}>
+							<h3>{c.key}</h3>
+							<p>{c.desc}</p>
+						</a>
+					))
+				}
+			</section>
+
+			<section class="latest">
+				<h2>最新动态</h2>
+				<ul class="post-list">
+					{
+						posts.slice(0, 5).map((post) => (
+							<li class="card post-item">
+								<a href={`/blog/${post.id}/`}>
+									<span class="post-cat">{post.data.category}</span>
+									<h4>{post.data.title}</h4>
+									<p class="post-desc">{post.data.description}</p>
+									<span class="post-date">
+										<FormattedDate date={post.data.pubDate} />
+									</span>
+								</a>
+							</li>
+						))
+					}
+				</ul>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.hero {
+		text-align: center;
+		padding: 3em 0 2.5em;
+	}
+	.hero h1 {
+		font-size: 3em;
+		margin-bottom: 0.3em;
+		background: linear-gradient(120deg, var(--accent), var(--accent-dark));
+		-webkit-background-clip: text;
+		background-clip: text;
+		color: transparent;
+	}
+	.lead {
+		font-size: 1.15em;
+		color: var(--fg-muted);
+		max-width: 36em;
+		margin: 0 auto 1.8em;
+	}
+	.hero-actions {
+		display: flex;
+		gap: 1em;
+		justify-content: center;
+	}
+	.btn {
+		display: inline-block;
+		padding: 0.7em 1.6em;
+		border-radius: 12px;
+		text-decoration: none;
+		font-weight: 700;
+		background: var(--accent);
+		color: #fff;
+		transition:
+			transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+			box-shadow 0.25s;
+	}
+	.btn:hover {
+		transform: translateY(-2px);
+		box-shadow: var(--box-shadow);
+		color: #fff;
+	}
+	.btn.ghost {
+		background: transparent;
+		color: var(--fg);
+		border: 1px solid var(--card-border);
+	}
+	.btn.ghost:hover {
+		border-color: var(--accent);
+		color: var(--accent);
+	}
+	.cats {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1.2em;
+		margin: 2.5em 0;
+	}
+	.cat-card {
+		padding: 1.6em;
+		text-decoration: none;
+		color: var(--fg);
+	}
+	.cat-card h3 {
+		margin-bottom: 0.4em;
+		color: var(--accent);
+	}
+	.cat-card p {
+		margin: 0;
+		color: var(--fg-muted);
+		font-size: 0.95em;
+	}
+	.latest h2 {
+		margin: 1.5em 0 1em;
+	}
+	.post-list {
+		list-style: none;
+		margin: 0;
+		padding: 0;
+		display: flex;
+		flex-direction: column;
+		gap: 1em;
+	}
+	.post-item a {
+		display: block;
+		padding: 1.4em 1.6em;
+		text-decoration: none;
+		color: var(--fg);
+	}
+	.post-cat {
+		display: inline-block;
+		font-size: 0.75em;
+		font-weight: 700;
+		color: var(--accent);
+		background: var(--card-border);
+		padding: 0.2em 0.7em;
+		border-radius: 999px;
+		margin-bottom: 0.6em;
+	}
+	.post-item h4 {
+		margin: 0 0 0.4em;
+		font-size: 1.2em;
+	}
+	.post-desc {
+		margin: 0 0 0.6em;
+		color: var(--fg-muted);
+		font-size: 0.95em;
+	}
+	.post-date {
+		font-size: 0.85em;
+		color: var(--fg-muted);
+	}
+	@media (max-width: 720px) {
+		.cats {
+			grid-template-columns: 1fr;
+		}
+		.hero h1 {
+			font-size: 2.2em;
+		}
+	}
+</style>

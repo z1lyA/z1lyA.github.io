@@ -1,0 +1,104 @@
+---
+import BaseHead from '../components/BaseHead.astro';
+import Footer from '../components/Footer.astro';
+import Header from '../components/Header.astro';
+import { SITE_TITLE } from '../consts';
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title={`关于 · ${SITE_TITLE}`} description="关于 z1lyA" />
+	</head>
+	<body>
+		<Header />
+		<main class="about">
+			<div class="about-hero fade-up">
+				<img
+					class="avatar"
+					src="/avatar.jpg"
+					alt="z1lyA"
+					onerror="this.style.display='none'"
+				/>
+				<div>
+					<h1>关于我</h1>
+					<p class="lead">
+						我是 z1lyA，GIS / GeoAI 方向的研究生，关注遥感智能分析与空间数据处理。
+						这里记录我的学习、作品与思考。
+					</p>
+				</div>
+			</div>
+
+			<section>
+				<h2>技能栈</h2>
+				<ul class="skills">
+					<li>GIS 空间分析</li>
+					<li>Google Earth Engine</li>
+					<li>Python & 深度学习</li>
+					<li>遥感影像处理</li>
+					<li>Web 开发（Astro / React）</li>
+					<li>桌面应用（Tauri / Rust）</li>
+				</ul>
+			</section>
+
+			<section>
+				<h2>联系</h2>
+				<p>
+					GitHub：<a href="https://github.com/z1lyA" target="_blank" rel="noopener">@z1lyA</a>
+				</p>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<style>
+	.about {
+		max-width: 720px;
+	}
+	.about-hero {
+		display: flex;
+		align-items: center;
+		gap: 1.5em;
+		margin: 1.5em 0 2.5em;
+	}
+	.avatar {
+		width: 96px;
+		height: 96px;
+		border-radius: 50%;
+		object-fit: cover;
+		border: 2px solid var(--card-border);
+		flex-shrink: 0;
+	}
+	.about-hero h1 {
+		margin: 0 0 0.3em;
+	}
+	.lead {
+		margin: 0;
+		color: var(--fg-muted);
+	}
+	.skills {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.6em;
+		list-style: none;
+		padding: 0;
+		margin: 0;
+	}
+	.skills li {
+		background: var(--card-bg);
+		border: 1px solid var(--card-border);
+		border-radius: 999px;
+		padding: 0.5em 1.1em;
+		font-size: 0.9em;
+	}
+	section {
+		margin-bottom: 2em;
+	}
+	@media (max-width: 720px) {
+		.about-hero {
+			flex-direction: column;
+			text-align: center;
+		}
+	}
+</style>
