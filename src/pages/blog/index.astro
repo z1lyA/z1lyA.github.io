@@ -5,20 +5,30 @@ import BaseHead from '../../components/BaseHead.astro';
 import Footer from '../../components/Footer.astro';
 import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../../consts';
+import { SITE_DESCRIPTION } from '../../consts';
 
-const posts = (await getCollection('blog')).sort(
-	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
-);
+// 笔记页：只展示纯文字类（category: '笔记'）的内容。
+// 地图与代码作品请前往「作品集」页。
+const allPosts = await getCollection('blog');
+const posts = allPosts
+	.filter((p) => p.data.category === '笔记')
+	.sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
 ---
 
 <!doctype html>
-<html lang="en">
+<html lang="zh-CN">
 	<head>
-		<BaseHead title={SITE_TITLE} description={SITE_DESCRIPTION} />
+		<BaseHead title="笔记" description={SITE_DESCRIPTION} />
 		<style>
 			main {
 				width: 960px;
+			}
+			h1 {
+				margin-bottom: 0.3em;
+			}
+			.intro {
+				color: var(--fg-muted);
+				margin-bottom: 2em;
 			}
 			ul {
 				display: flex;
@@ -69,6 +79,13 @@ const posts = (await getCollection('blog')).sort(
 			ul a:hover img {
 				box-shadow: var(--box-shadow);
 			}
+			.empty {
+				color: var(--fg-muted);
+				padding: 3em 0;
+				border-top: 1px solid var(--card-border);
+				border-bottom: 1px solid var(--card-border);
+				text-align: center;
+			}
 			@media (max-width: 720px) {
 				ul {
 					gap: 0.5em;
@@ -89,25 +106,34 @@ const posts = (await getCollection('blog')).sort(
 	<body>
 		<Header />
 		<main>
-			<section>
-				<ul>
-					{
-						posts.map((post) => (
-							<li>
-								<a href={`/blog/${post.id}/`}>
-									{post.data.heroImage && (
-										<Image width={720} height={360} src={post.data.heroImage} alt="" />
-									)}
-									<h4 class="title">{post.data.title}</h4>
-									<p class="date">
-										<FormattedDate date={post.data.pubDate} />
-									</p>
-								</a>
-							</li>
-						))
-					}
-				</ul>
-			</section>
+			<h1 class="fade-up">笔记</h1>
+			<p class="intro">写下来的东西：课堂随记、论文速记、技术心得。地图与代码项目请前往「作品集」。</p>
+			{
+				posts.length === 0 ? (
+					<div class="empty">
+						<p>这里还没有笔记。</p>
+						<p style="margin-top:0.5em;font-size:0.9em;">内容正在整理中，先去「作品集」看看吧 →</p>
+					</div>
+				) : (
+					<section>
+						<ul>
+							{posts.map((post) => (
+								<li>
+									<a href={`/blog/${post.id}/`}>
+										{post.data.heroImage && (
+											<Image width={720} height={360} src={post.data.heroImage} alt="" />
+										)}
+										<h4 class="title">{post.data.title}</h4>
+										<p class="date">
+											<FormattedDate date={post.data.pubDate} />
+										</p>
+									</a>
+								</li>
+							))}
+						</ul>
+					</section>
+				)
+			}
 		</main>
 		<Footer />
 	</body>

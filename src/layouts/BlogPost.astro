@@ -8,10 +8,10 @@ import Header from '../components/Header.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, repoUrl } = Astro.props;
 ---
 
-<html lang="en">
+<html lang="zh-CN">
 	<head>
 		<BaseHead title={title} description={description} />
 		<style>
@@ -52,6 +52,21 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 			.last-updated-on {
 				font-style: italic;
 			}
+			.repo-link {
+				text-align: center;
+				margin-top: 2.5em;
+				padding-top: 1.5em;
+				border-top: 1px solid rgba(128, 128, 128, 0.25);
+			}
+			.repo-link a {
+				display: inline-block;
+				font-weight: 700;
+				color: var(--accent);
+				text-decoration: none;
+			}
+			.repo-link a:hover {
+				text-decoration: underline;
+			}
 		</style>
 	</head>
 
@@ -78,6 +93,13 @@ const { title, description, pubDate, updatedDate, heroImage } = Astro.props;
 						<hr />
 					</div>
 					<slot />
+					{
+						repoUrl && (
+							<p class="repo-link">
+								<a href={repoUrl} target="_blank" rel="noopener">在 GitHub 查看源码 →</a>
+							</p>
+						)
+					}
 				</div>
 			</article>
 		</main>

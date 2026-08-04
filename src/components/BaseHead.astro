@@ -4,7 +4,7 @@
 import '../styles/global.css';
 import type { ImageMetadata } from 'astro';
 import FallbackImage from '../assets/blog-placeholder-1.jpg';
-import { SITE_TITLE } from '../consts';
+import { SITE_TAB_TITLE, SITE_TITLE } from '../consts';
 import { Font } from 'astro:assets';
 
 interface Props {
@@ -16,6 +16,12 @@ interface Props {
 const canonicalURL = new URL(Astro.url.pathname, Astro.site);
 
 const { title, description, image = FallbackImage } = Astro.props;
+
+// 浏览器标签页标题：首页 = "GeoPortfolio: z1lyA"；其他页 = "页面名 · GeoPortfolio: z1lyA"
+const tabTitle =
+	!title || title === SITE_TITLE || title === SITE_TAB_TITLE
+		? SITE_TAB_TITLE
+		: `${title} · ${SITE_TAB_TITLE}`;
 ---
 
 <!-- Global Metadata -->
@@ -34,11 +40,9 @@ const { title, description, image = FallbackImage } = Astro.props;
 
 <!-- 深色模式：尽早应用，避免闪烁 -->
 <script is:inline>
-	if (
-		localStorage.getItem('theme') === 'dark' ||
-		(!localStorage.getItem('theme') &&
-			window.matchMedia('(prefers-color-scheme: dark)').matches)
-	) {
+	// 默认深色：地球背景在深色下最出彩；仅当用户显式选择 light 才切浅色
+	const theme = localStorage.getItem('theme');
+	if (theme !== 'light') {
 		document.documentElement.classList.add('dark');
 	}
 </script>
@@ -49,13 +53,13 @@ const { title, description, image = FallbackImage } = Astro.props;
 <link rel="canonical" href={canonicalURL} />
 
 <!-- Primary Meta Tags -->
-<title>{title}</title>
+<title>{tabTitle}</title>
 <meta name="description" content={description} />
 
 <!-- Open Graph / Facebook -->
 <meta property="og:type" content="website" />
 <meta property="og:url" content={Astro.url} />
-<meta property="og:title" content={title} />
+<meta property="og:title" content={tabTitle} />
 <meta property="og:description" content={description} />
 <meta property="og:image" content={new URL(image.src, Astro.url)} />
 

@@ -4,15 +4,22 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import FormattedDate from '../components/FormattedDate.astro';
 import { getCollection } from 'astro:content';
-import { SITE_DESCRIPTION, SITE_TITLE } from '../consts';
+import { SITE_DESCRIPTION, SITE_TAGLINE, SITE_TITLE } from '../consts';
 
 const posts = (await getCollection('blog')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+// 首页「最新动态」最多渲染 7 条，默认只显示 1 条，其余点击逐次展开
+const latestPosts = posts.slice(0, 7);
+// 单篇内容的 URL 按 category 分家：地图/作品 → /works/，笔记 → /blog/
+// 这样导航栏高亮才不会串台（详见 HeaderLink.astro 只取路径第一段判定）
+const urlFor = (post: (typeof posts)[number]) =>
+	post.data.category === '笔记' ? `/blog/${post.id}/` : `/works/${post.id}/`;
+// 顺序与导航栏保持一致：作品集（地图 → 作品）在前，笔记在后
 const categories = [
-	{ key: '文章', desc: '课程论文整理 · skill 分享 · 随笔' },
-	{ key: '地图', desc: '地图作品与图解说明' },
-	{ key: '仓库', desc: 'GitHub 开源项目' },
+	{ key: '地图', href: '/works#地图', desc: '地图作品与图解说明' },
+	{ key: '作品', href: '/works#作品', desc: 'GitHub 代码项目与作品集' },
+	{ key: '笔记', href: '/blog', desc: '课堂随记 · 论文速记 · 技术心得' },
 ];
 ---
 
@@ -24,19 +31,18 @@ const categories = [
 	<body>
 		<Header />
 		<main>
-			<section class="hero fade-up">
-				<h1>z1lyA 的空间</h1>
-				<p class="lead">GIS · GeoAI · 代码与思考。这里收录我的课程论文整理、地图作品与 GitHub 项目。</p>
-				<div class="hero-actions">
-					<a class="btn" href="/blog">浏览文章</a>
-					<a class="btn ghost" href="/works">查看作品</a>
+			<section class="hero">
+				<canvas id="hero-globe" class="hero-globe"></canvas>
+				<div class="hero-content fade-up">
+					<h1>{SITE_TITLE}</h1>
+					<p class="lead">{SITE_TAGLINE}</p>
 				</div>
 			</section>
 
 			<section class="cats">
 				{
 					categories.map((c) => (
-						<a class="card cat-card" href={`/works#${c.key}`}>
+						<a class="card cat-card" href={c.href}>
 							<h3>{c.key}</h3>
 							<p>{c.desc}</p>
 						</a>
@@ -44,13 +50,16 @@ const categories = [
 				}
 			</section>
 
+			<!-- 最新动态：默认只露 1 条，点「展开」把剩余内容分 3 批放出来 -->
 			<section class="latest">
 				<h2>最新动态</h2>
-				<ul class="post-list">
+				<ul class="post-list" id="latest-list" data-initial="1" data-clicks="3">
 					{
-						posts.slice(0, 5).map((post) => (
-							<li class="card post-item">
-								<a href={`/blog/${post.id}/`}>
+						latestPosts.map((post, i) => (
+							<li
+								class:list={['card', 'post-item', i >= 1 && 'is-hidden']}
+							>
+								<a href={urlFor(post)}>
 									<span class="post-cat">{post.data.category}</span>
 									<h4>{post.data.title}</h4>
 									<p class="post-desc">{post.data.description}</p>
@@ -62,19 +71,250 @@ const categories = [
 						))
 					}
 				</ul>
+				{
+					latestPosts.length > 1 && (
+						<button class="more-btn" id="latest-more" type="button" aria-controls="latest-list" aria-expanded="false">
+							<span class="more-label">展开</span>
+							<span class="more-chevron" aria-hidden="true">▾</span>
+						</button>
+					)
+				}
 			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
 
+<script>
+	import createGlobe from 'cobe';
+
+	const canvas = document.getElementById('hero-globe') as HTMLCanvasElement | null;
+
+	if (canvas) {
+		let globe: { destroy: () => void } | null = null;
+		let phi = 0;
+
+		const hero = canvas.closest('.hero') as HTMLElement | null;
+
+		const build = () => {
+			if (globe) globe.destroy();
+			// 球径同时受 hero 宽高约束，保证完整落在 hero 内、不被裁切
+			const heroH = hero?.clientHeight || window.innerHeight * 0.64;
+			const heroW = hero?.clientWidth || window.innerWidth;
+			const byWidth = heroW * 0.46; // 不超过 hero 宽度的一半左右
+			const byHeight = heroH * 0.88; // 完整落在 hero 高度内
+			const css = Math.round(
+				Math.max(300, Math.min(520, byWidth, byHeight)),
+			);
+			const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+			const size = Math.round(css * dpr);
+			canvas.style.width = css + 'px';
+			canvas.style.height = css + 'px';
+
+			const isDark = document.documentElement.classList.contains('dark');
+			phi = 0;
+
+			globe = createGlobe(canvas, {
+				devicePixelRatio: 1, // 已手动处理，避免二次放大
+				width: size,
+				height: size,
+				phi: 0,
+				theta: 0.22,
+				dark: isDark ? 1 : 0,
+				diffuse: 1.2,
+				mapSamples: 14000,
+				mapBrightness: isDark ? 5.2 : 2.6,
+				baseColor: isDark ? [0.24, 0.31, 0.42] : [0.78, 0.84, 0.92],
+				markerColor: [0.35, 0.68, 1],
+				glowColor: isDark ? [0.32, 0.45, 0.68] : [0.86, 0.9, 0.96],
+				markers: [],
+				onRender: (state: Record<string, unknown>) => {
+					phi += 0.0032;
+					state.phi = phi;
+				},
+			});
+		};
+
+		build();
+
+		// 主题切换时重建（深/浅两套配色）
+		new MutationObserver(build).observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ['class'],
+		});
+
+		// 窗口尺寸变化时防抖重建
+		let t: ReturnType<typeof setTimeout>;
+		window.addEventListener('resize', () => {
+			clearTimeout(t);
+			t = setTimeout(build, 220);
+		});
+	}
+</script>
+
+<script>
+	// 「最新动态」分批渐进展开
+	// 规则：默认露 initial 条 → 每点一次放出 step 条 → 全放完后按钮变「收起」
+	const list = document.getElementById('latest-list');
+	const btn = document.getElementById('latest-more');
+
+	if (list && btn) {
+		const items = Array.from(
+			list.querySelectorAll<HTMLLIElement>('.post-item'),
+		);
+		const total = items.length;
+		const initial = Number(list.dataset.initial) || 1;
+		// 点击预算：希望用户最多点这么多次就能全部展开
+		const budget = Number(list.dataset.clicks) || 3;
+		// 每批条数 = ⌈剩余条目 / 点击预算⌉
+		// 一次算定 → 每批等大（视觉节奏稳定），且总点击次数 = ⌈剩余/step⌉ ≤ budget
+		const step = Math.max(1, Math.ceil((total - initial) / budget));
+
+		const label = btn.querySelector('.more-label');
+		const reduceMotion = window.matchMedia(
+			'(prefers-reduced-motion: reduce)',
+		).matches;
+
+		let visible = initial;
+		let animating = false;
+
+		const paint = () => {
+			items.forEach((el, i) => el.classList.toggle('is-hidden', i >= visible));
+		};
+
+		const syncBtn = () => {
+			const done = visible >= total;
+			btn.classList.toggle('is-collapse', done);
+			btn.setAttribute('aria-expanded', String(done));
+			if (label) label.textContent = done ? '收起' : '展开';
+		};
+
+		/**
+		 * FLIP 高度过渡：先量旧高 → 改 DOM → 量新高 → 锁回旧高再过渡到新高。
+		 * 这样容器是「长出来」的，下方按钮/页脚被平滑推开，不会瞬间跳位。
+		 */
+		const animateHeight = (mutate: () => void) => {
+			if (reduceMotion) {
+				mutate();
+				return;
+			}
+			const from = list.offsetHeight;
+			mutate();
+			const to = list.offsetHeight;
+			if (from === to) return;
+
+			animating = true;
+			list.style.overflow = 'hidden';
+			list.style.height = from + 'px';
+			void list.offsetHeight; // 强制回流，让起点真正生效
+			list.style.transition = 'height 0.42s cubic-bezier(0.16, 1, 0.3, 1)';
+			list.style.height = to + 'px';
+
+			const done = (e: TransitionEvent) => {
+				if (e.target !== list || e.propertyName !== 'height') return;
+				list.style.transition = '';
+				list.style.height = '';
+				list.style.overflow = '';
+				list.removeEventListener('transitionend', done);
+				animating = false;
+			};
+			list.addEventListener('transitionend', done);
+		};
+
+		// 新出现的条目错峰淡入，跟着容器一起「长」出来
+		const stagger = (from: number, to: number) => {
+			if (reduceMotion) return;
+			items.slice(from, to).forEach((el, k) => {
+				el.style.setProperty('--enter-delay', `${k * 80}ms`);
+				el.classList.add('is-entering');
+				el.addEventListener(
+					'animationend',
+					() => {
+						el.classList.remove('is-entering');
+						el.style.removeProperty('--enter-delay');
+					},
+					{ once: true },
+				);
+			});
+		};
+
+		btn.addEventListener('click', () => {
+			if (animating) return; // 连点保护，避免高度测量错乱
+
+			// 已全开 → 收起
+			if (visible >= total) {
+				// 先把视口带回列表顶部，避免内容塌陷时页面「往上抽」
+				const top = list.getBoundingClientRect().top + window.scrollY - 96;
+				if (window.scrollY > top) {
+					window.scrollTo({ top, behavior: reduceMotion ? 'auto' : 'smooth' });
+				}
+				animateHeight(() => {
+					visible = initial;
+					paint();
+				});
+				syncBtn();
+				return;
+			}
+
+			const from = visible;
+			animateHeight(() => {
+				visible = Math.min(total, visible + step);
+				paint();
+			});
+			stagger(from, visible);
+			syncBtn();
+		});
+
+		paint();
+		syncBtn();
+	}
+</script>
+
 <style>
 	.hero {
+		position: relative;
 		text-align: center;
-		padding: 3em 0 2.5em;
+		/* 高度足够容纳完整的球（球最大 520px + 上下呼吸空间） */
+		min-height: min(64vh, 640px);
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		/* 上下对称，保证几何中心 = 视觉中心 */
+		padding: 3.2em 0;
+		/* 球不会溢出到 Header 和下方卡片上 */
+		overflow: hidden;
+	}
+	/* hero 区内的装饰地球：纯背景、不可点、自动缓慢旋转 */
+	.hero-globe {
+		position: absolute;
+		/* inset + margin:auto 居中，不依赖 transform，避免被父级动画干扰 */
+		inset: 0;
+		margin: auto;
+		z-index: 0;
+		opacity: 0.5;
+		pointer-events: none;
+		user-select: none;
+		/* 边缘径向渐隐，避免生硬的圆形切边压住标题 */
+		-webkit-mask-image: radial-gradient(
+			circle at 50% 50%,
+			#000 34%,
+			rgba(0, 0, 0, 0.55) 58%,
+			transparent 76%
+		);
+		mask-image: radial-gradient(
+			circle at 50% 50%,
+			#000 34%,
+			rgba(0, 0, 0, 0.55) 58%,
+			transparent 76%
+		);
+	}
+	.hero-content {
+		position: relative;
+		z-index: 1;
 	}
 	.hero h1 {
-		font-size: 3em;
+		font-size: 3.4em;
 		margin-bottom: 0.3em;
 		background: linear-gradient(120deg, var(--accent), var(--accent-dark));
 		-webkit-background-clip: text;
@@ -86,37 +326,6 @@ const categories = [
 		color: var(--fg-muted);
 		max-width: 36em;
 		margin: 0 auto 1.8em;
-	}
-	.hero-actions {
-		display: flex;
-		gap: 1em;
-		justify-content: center;
-	}
-	.btn {
-		display: inline-block;
-		padding: 0.7em 1.6em;
-		border-radius: 12px;
-		text-decoration: none;
-		font-weight: 700;
-		background: var(--accent);
-		color: #fff;
-		transition:
-			transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
-			box-shadow 0.25s;
-	}
-	.btn:hover {
-		transform: translateY(-2px);
-		box-shadow: var(--box-shadow);
-		color: #fff;
-	}
-	.btn.ghost {
-		background: transparent;
-		color: var(--fg);
-		border: 1px solid var(--card-border);
-	}
-	.btn.ghost:hover {
-		border-color: var(--accent);
-		color: var(--accent);
 	}
 	.cats {
 		display: grid;
@@ -138,8 +347,66 @@ const categories = [
 		color: var(--fg-muted);
 		font-size: 0.95em;
 	}
+	/* 最新动态：默认只显示 1 条，点击按钮逐次追加 */
 	.latest h2 {
 		margin: 1.5em 0 1em;
+	}
+	.post-item.is-hidden {
+		display: none;
+	}
+	/* 新展开的条目错峰淡入 */
+	.post-item.is-entering {
+		animation: item-enter 0.34s cubic-bezier(0.16, 1, 0.3, 1) both;
+		animation-delay: var(--enter-delay, 0ms);
+	}
+	@keyframes item-enter {
+		from {
+			opacity: 0;
+			transform: translateY(10px);
+		}
+		to {
+			opacity: 1;
+			transform: translateY(0);
+		}
+	}
+	.more-btn {
+		display: flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.55em;
+		width: 100%;
+		margin-top: 1em;
+		padding: 0.85em 1.4em;
+		border: 1px dashed var(--card-border);
+		border-radius: 12px;
+		background: transparent;
+		color: var(--fg-muted);
+		font: inherit;
+		font-size: 0.95em;
+		cursor: pointer;
+		transition:
+			border-color 0.25s,
+			color 0.25s,
+			background 0.25s,
+			transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+	.more-btn:hover {
+		border-style: solid;
+		border-color: var(--accent);
+		color: var(--accent);
+		background: var(--card-bg);
+		transform: translateY(-1px);
+	}
+	.more-btn:focus-visible {
+		outline: 2px solid var(--accent);
+		outline-offset: 3px;
+	}
+	.more-chevron {
+		display: inline-block;
+		transition: transform 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+	}
+	.more-btn.is-collapse .more-chevron {
+		transform: rotate(180deg);
 	}
 	.post-list {
 		list-style: none;
@@ -183,7 +450,17 @@ const categories = [
 			grid-template-columns: 1fr;
 		}
 		.hero h1 {
-			font-size: 2.2em;
+			font-size: 2.4em;
+		}
+	}
+	/* 无障碍：用户在系统里关掉了动效，就直接切换、不做过渡 */
+	@media (prefers-reduced-motion: reduce) {
+		.post-item.is-entering {
+			animation: none;
+		}
+		.more-btn,
+		.more-chevron {
+			transition: none;
 		}
 	}
 </style>

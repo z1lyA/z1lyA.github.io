@@ -12,6 +12,8 @@ yarn-debug.log*
 yarn-error.log*
 pnpm-debug.log*
 
+# shots folder
+.shots/
 
 # environment variables
 .env

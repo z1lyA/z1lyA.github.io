@@ -4,22 +4,22 @@ import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { SITE_TITLE } from '../consts';
 
 const posts = await getCollection('blog');
-const groups = ['文章', '地图', '仓库'];
+// 作品集页：只展示「做出来的东西」——地图 + GitHub 作品。笔记（纯文字）归 /blog
+const groups = ['地图', '作品'];
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title={`作品 · ${SITE_TITLE}`} description="文章、地图与 GitHub 项目合集" />
+		<BaseHead title="作品集" description="地图与代码项目集合——做出来的东西。" />
 	</head>
 	<body>
 		<Header />
 		<main>
 			<h1 class="fade-up">作品集</h1>
-			<p class="intro">按类别浏览：文章（课程论文 / skill）· 地图作品 · GitHub 仓库。</p>
+			<p class="intro">做出来的东西：地图作品 · GitHub 代码项目。文字类内容请前往「笔记」页。</p>
 			{
 				groups.map((g) => {
 					const items = posts.filter((p) => p.data.category === g);
@@ -31,19 +31,14 @@ const groups = ['文章', '地图', '仓库'];
 							</h2>
 							<div class="grid">
 								{items.map((post) => (
-									<a
-										class="card work-card"
-										href={post.data.repoUrl || `/blog/${post.id}/`}
-										target={post.data.repoUrl ? '_blank' : undefined}
-										rel={post.data.repoUrl ? 'noopener' : undefined}
-									>
+									<a class="card work-card" href={`/works/${post.id}/`}>
 										{post.data.heroImage && (
 											<Image width={600} height={360} src={post.data.heroImage} alt="" />
 										)}
 										<div class="work-body">
 											<h4>{post.data.title}</h4>
 											<p>{post.data.description}</p>
-											{post.data.repoUrl && <span class="repo-tag">在 GitHub 查看 →</span>}
+											<span class="repo-tag">阅读介绍 →</span>
 										</div>
 									</a>
 								))}
