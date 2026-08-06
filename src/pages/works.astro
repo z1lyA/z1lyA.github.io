@@ -1,108 +1,87 @@
 ---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
-import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
+import { SITE_DESCRIPTION } from '../consts';
 
-const posts = await getCollection('blog');
-// 作品集页：只展示「做出来的东西」——地图 + GitHub 作品。笔记（纯文字）归 /blog
-const groups = ['地图', '作品'];
+// 项目页：集合 works 即「项目」（代码项目等做出来的东西）。
+// 地图作品请前往「地图」页（/map）。
+const posts = (await getCollection('works')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
 ---
 
 <!doctype html>
 <html lang="zh-CN">
 	<head>
-		<BaseHead title="作品集" description="地图与代码项目集合——做出来的东西。" />
+		<BaseHead title="项目" description={SITE_DESCRIPTION} />
 	</head>
 	<body>
 		<Header />
 		<main>
-			<h1 class="fade-up">作品集</h1>
-			<p class="intro">做出来的东西：地图作品 · GitHub 代码项目。文字类内容请前往「笔记」页。</p>
-			{
-				groups.map((g) => {
-					const items = posts.filter((p) => p.data.category === g);
-					if (items.length === 0) return null;
-					return (
-						<section id={g} class="work-group">
-							<h2>
-								{g} <span class="count">({items.length})</span>
-							</h2>
-							<div class="grid">
-								{items.map((post) => (
-									<a class="card work-card" href={`/works/${post.id}/`}>
-										{post.data.heroImage && (
-											<Image width={600} height={360} src={post.data.heroImage} alt="" />
-										)}
-										<div class="work-body">
-											<h4>{post.data.title}</h4>
-											<p>{post.data.description}</p>
-											<span class="repo-tag">阅读介绍 →</span>
-										</div>
-									</a>
-								))}
-							</div>
-						</section>
-					);
-				})
-			}
+			<h1 class="fade-up">项目</h1>
+			<p class="intro">做出来的代码项目：桌面应用、小工具、科研技能箱。地图作品请前往「地图」。</p>
+
+			<section class="listing" data-per-page="6">
+				<div class="listing-controls">
+					<input
+						type="search"
+						class="listing-search"
+						data-search
+						placeholder="搜索标题…"
+						aria-label="搜索项目标题"
+					/>
+					<div class="tag-filters" data-tags></div>
+					<button type="button" class="listing-reset" data-reset>清除筛选</button>
+				</div>
+				<p class="listing-meta">共 <span data-count>0</span> 项</p>
+
+				<div class="thumb-grid">
+					{
+						posts.map((post) => (
+							<a
+								class="card thumb-card"
+								data-item
+								data-title={post.data.title}
+								data-tags={post.data.tags.join('|')}
+								href={`/works/${post.id}/`}
+							>
+								{post.data.heroImage ? (
+									<Image
+										class="thumb thumb-icon"
+										width={256}
+										height={256}
+										src={post.data.heroImage}
+										alt={post.data.title}
+									/>
+								) : (
+									<div class="thumb-placeholder">
+										{post.data.repoUrl ? '代码项目' : '项目'}
+									</div>
+								)}
+								<div class="thumb-body">
+									<h3>{post.data.title}</h3>
+									<p>{post.data.description}</p>
+								</div>
+							</a>
+						))
+					}
+				</div>
+
+				<div class="listing-empty" data-empty style="display:none">
+					没有匹配的项目，换个关键词或标签试试。
+				</div>
+				<div class="pager" data-pager></div>
+			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
 
-<style>
-	.intro {
-		color: var(--fg-muted);
-		margin-bottom: 2em;
-	}
-	.work-group {
-		margin-bottom: 3em;
-		scroll-margin-top: 90px;
-	}
-	.work-group h2 {
-		border-left: 4px solid var(--accent);
-		padding-left: 0.6em;
-		margin-bottom: 1.2em;
-	}
-	.count {
-		color: var(--fg-muted);
-		font-size: 0.7em;
-		font-weight: 400;
-	}
-	.grid {
-		display: grid;
-		grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-		gap: 1.4em;
-	}
-	.work-card {
-		text-decoration: none;
-		color: var(--fg);
-	}
-	.work-card img {
-		width: 100%;
-		height: 200px;
-		object-fit: cover;
-		display: block;
-	}
-	.work-body {
-		padding: 1.2em 1.4em 1.4em;
-	}
-	.work-body h4 {
-		margin: 0 0 0.5em;
-		font-size: 1.15em;
-	}
-	.work-body p {
-		margin: 0;
-		color: var(--fg-muted);
-		font-size: 0.92em;
-	}
-	.repo-tag {
-		display: inline-block;
-		margin-top: 0.8em;
-		font-size: 0.85em;
-		font-weight: 700;
-		color: var(--accent);
-	}
-</style>
+<script>
+	import { initListing } from '../scripts/listing';
+	const root = document.querySelector<HTMLElement>('.listing');
+	if (root) initListing(root);
+</script>

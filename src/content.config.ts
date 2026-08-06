@@ -2,24 +2,33 @@ import { defineCollection } from 'astro:content';
 import { glob } from 'astro/loaders';
 import { z } from 'astro/zod';
 
-// 所有内容（笔记 / 地图 / 作品）统一放 src/content/blog/
-// 用 frontmatter 的 category 字段区分三类：
-//   地图 + 作品 → 「作品集」页(/works)；笔记 → 「笔记」页(/blog)
-const blog = defineCollection({
-	loader: glob({ base: './src/content/blog', pattern: '**/*.{md,mdx}' }),
-	schema: ({ image }) =>
-		z.object({
-			title: z.string(),
-			description: z.string(),
-			pubDate: z.coerce.date(),
-			updatedDate: z.coerce.date().optional(),
-		// 三类：笔记（课程笔记/论文速记/技术心得）· 地图（截图+说明）· 作品（GitHub 代码项目等）
-		category: z.enum(['笔记', '地图', '作品']).default('笔记'),
+// 三类内容各自独立集合，目录即类别：
+//   src/content/map/   → 地图作品（列表 /map/ + 详情 /map/<slug>/）
+//   src/content/works/ → 代码项目（列表 /works/ + 详情 /works/<slug>/）
+//   src/content/notes/ → 文字笔记（列表 /blog/ + 详情 /blog/<slug>/）
+// category 字段已废弃：集合名本身就是类别，未来加文件无需再写对 category。
+const frontmatter = ({ image }: { image: any }) =>
+	z.object({
+		title: z.string(),
+		description: z.string(),
+		pubDate: z.coerce.date(),
+		updatedDate: z.coerce.date().optional(),
 		tags: z.array(z.string()).default([]),
-		// 作品类可用 repoUrl 指向 GitHub；地图/笔记可留空
-			repoUrl: z.string().url().optional(),
-			heroImage: z.optional(image()),
-		}),
+		repoUrl: z.string().url().optional(),
+		heroImage: z.optional(image()),
+	});
+
+const map = defineCollection({
+	loader: glob({ base: './src/content/map', pattern: '**/*.{md,mdx}' }),
+	schema: frontmatter,
+});
+const works = defineCollection({
+	loader: glob({ base: './src/content/works', pattern: '**/*.{md,mdx}' }),
+	schema: frontmatter,
+});
+const notes = defineCollection({
+	loader: glob({ base: './src/content/notes', pattern: '**/*.{md,mdx}' }),
+	schema: frontmatter,
 });
 
-export const collections = { blog };
+export const collections = { map, works, notes };

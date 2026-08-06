@@ -2,9 +2,9 @@
 title: 'NowTree —— 本地优先的 GTD 桌面应用'
 description: '用 Tauri + React 构建的跨平台事务管理工具。数据存本地 SQLite，Inbox 零打扰，已发布 v1.0.0。'
 pubDate: 2026-07-26
-category: '作品'
-tags: ['Tauri', 'Rust', 'React', 'SQLite', 'GTD']
+tags: ['Tauri', 'Rust', 'React', 'GTD']
 repoUrl: 'https://github.com/z1lyA/NowTree'
+heroImage: ../../assets/icons/nowtree-icon.png
 ---
 
 > **零依赖、纯本地、数据自托管** —— 任务存本地 SQLite，跨平台打包，所有功能不连网也能用。

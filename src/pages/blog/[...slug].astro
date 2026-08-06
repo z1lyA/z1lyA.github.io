@@ -3,18 +3,16 @@ import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
 
 // 笔记类单页路由：/blog/<slug>/
-// 只渲染 category 为「笔记」的内容（写出来的东西）。
+// 集合 notes 即「笔记」（写出来的东西）。
 // 地图 / 作品走 /works/<slug>/（见 src/pages/works/[...slug].astro）。
 export async function getStaticPaths() {
-	const posts = await getCollection('blog');
-	return posts
-		.filter((post) => post.data.category === '笔记')
-		.map((post) => ({
-			params: { slug: post.id },
-			props: post,
-		}));
+	const posts = await getCollection('notes');
+	return posts.map((post) => ({
+		params: { slug: post.id },
+		props: post,
+	}));
 }
-type Props = CollectionEntry<'blog'>;
+type Props = CollectionEntry<'notes'>;
 
 const post = Astro.props;
 const { Content } = await render(post);

@@ -2,8 +2,8 @@
 title: '广州城市形态与功能研究 —— 区位与制图'
 description: '硕士毕业论文前期图组：广州区位、越秀区城市功能与城市形态分布。聚焦「形态—功能」关联的研究区界定与可视化。'
 pubDate: 2026-07-20
-category: '地图'
-tags: ['毕业论文', '城市形态', '城市功能', '广州', 'GIS制图']
+heroImage: ../../assets/maps/thesis-study-area.webp
+tags: ['毕业论文', '城市形态', '广州']
 ---
 
 ## 研究背景

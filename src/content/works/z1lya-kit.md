@@ -2,8 +2,7 @@
 title: 'z1lyA-kit —— 科研学习技能箱'
 description: '一套面向科研与自主学习的 AI Agent 技能集合，覆盖「读论文 → 学方法 → 炼项目」三条主线：论文带读、场景化学习引导、项目炼化。'
 pubDate: 2026-08-02
-category: '作品'
-tags: ['AI Agent', 'Skills', '科研', 'WorkBuddy', '学习方法']
+tags: ['AI Agent', 'Skills', '科研']
 repoUrl: 'https://github.com/z1lyA/z1lyA-kit'
 ---
 

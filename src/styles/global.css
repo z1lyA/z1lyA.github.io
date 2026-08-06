@@ -48,6 +48,13 @@ html {
 	scroll-behavior: smooth;
 }
 
+/* 默认 90% 缩放（仅桌面端，避免手机内容过小；如需全端生效可去掉媒体查询） */
+@media (min-width: 768px) {
+	html {
+		zoom: 0.9;
+	}
+}
+
 body {
 	font-family: var(--font-atkinson), system-ui, sans-serif;
 	margin: 0;
@@ -210,4 +217,219 @@ hr {
 	clip: rect(1px, 1px, 1px, 1px);
 	clip-path: inset(50%);
 	white-space: nowrap;
+}
+
+/* ===== 列表页通用：搜索 / 标签筛选 / 翻页 ===== */
+.listing-controls {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.8em;
+	align-items: center;
+	margin: 1.4em 0 1.2em;
+}
+.listing-search {
+	flex: 1 1 220px;
+	min-width: 0;
+	padding: 0.7em 1em;
+	font: inherit;
+	color: var(--fg);
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: 12px;
+	transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+.listing-search:focus {
+	outline: none;
+	border-color: var(--accent);
+	box-shadow: 0 0 0 3px rgba(59, 108, 246, 0.18);
+}
+.tag-filters {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5em;
+}
+.tag-chip {
+	padding: 0.4em 0.85em;
+	font: inherit;
+	font-size: 0.86em;
+	color: var(--fg-muted);
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: 999px;
+	cursor: pointer;
+	transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+.tag-chip:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.tag-chip.active {
+	color: #fff;
+	background: var(--accent);
+	border-color: var(--accent);
+}
+.listing-reset {
+	margin-left: auto;
+	padding: 0.4em 0.8em;
+	font: inherit;
+	font-size: 0.86em;
+	color: var(--fg-muted);
+	background: transparent;
+	border: 1px solid var(--card-border);
+	border-radius: 999px;
+	cursor: pointer;
+	display: inline-block;
+	opacity: 0.55;
+	transition: opacity 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+}
+.listing-reset:hover {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+/* 有筛选时高亮提示，引导用户清除 */
+.listing-reset.is-active {
+	opacity: 1;
+	color: var(--accent);
+	border-color: var(--accent);
+}
+.listing-meta {
+	color: var(--fg-muted);
+	font-size: 0.9em;
+	margin: 0 0 1.2em;
+}
+.listing-empty {
+	padding: 3em 0;
+	text-align: center;
+	color: var(--fg-muted);
+	border-top: 1px solid var(--card-border);
+	border-bottom: 1px solid var(--card-border);
+}
+.pager {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 1em;
+	margin-top: 2.2em;
+}
+.page-btn {
+	padding: 0.6em 1.1em;
+	font: inherit;
+	color: var(--fg);
+	background: var(--card-bg);
+	border: 1px solid var(--card-border);
+	border-radius: 10px;
+	cursor: pointer;
+	transition: border-color 0.2s ease, color 0.2s ease;
+}
+.page-btn:hover:not(:disabled) {
+	border-color: var(--accent);
+	color: var(--accent);
+}
+.page-btn:disabled {
+	opacity: 0.4;
+	cursor: not-allowed;
+}
+.page-label {
+	color: var(--fg-muted);
+	font-size: 0.92em;
+}
+
+/* ===== 笔记：行列表（以标题为主） ===== */
+.note-list {
+	list-style: none;
+	margin: 0;
+	padding: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 0.55em;
+}
+.note-row {
+	display: block;
+	padding: 1.1em 1.3em;
+	text-decoration: none;
+	color: var(--fg);
+	border: 1px solid var(--card-border);
+	border-radius: 12px;
+	background: var(--card-bg);
+	transition: border-color 0.25s ease, transform 0.25s cubic-bezier(0.16, 1, 0.3, 1),
+		box-shadow 0.25s ease;
+}
+.note-row:hover {
+	border-color: var(--accent);
+	transform: translateX(4px);
+	box-shadow: var(--box-shadow);
+}
+.note-row h3 {
+	margin: 0 0 0.35em;
+	font-size: 1.25em;
+	color: rgb(var(--black));
+}
+.note-row .note-meta {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.6em 1em;
+	color: var(--fg-muted);
+	font-size: 0.86em;
+}
+.note-row .note-tags {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.4em;
+}
+.note-row .note-tags span {
+	padding: 0.12em 0.6em;
+	border-radius: 999px;
+	background: var(--card-border);
+	font-size: 0.92em;
+}
+
+/* ===== 作品 / 地图：矩形卡片（缩略图 + 标题） ===== */
+.thumb-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+	gap: 1.4em;
+}
+.thumb-card {
+	text-decoration: none;
+	color: var(--fg);
+	display: flex;
+	flex-direction: column;
+}
+.thumb-card .thumb {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	object-fit: cover;
+	display: block;
+	background: var(--card-border);
+}
+/* 软件图标类缩略图：保留透明、居中、留白，不像照片那样裁切 */
+.thumb-card .thumb-icon {
+	aspect-ratio: 16 / 9;
+	object-fit: contain;
+	padding: 10% 0;
+	background: linear-gradient(135deg, var(--card-bg), var(--card-border));
+}
+.thumb-card .thumb-placeholder {
+	width: 100%;
+	aspect-ratio: 16 / 9;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	color: var(--fg-muted);
+	font-size: 0.85em;
+	background: linear-gradient(135deg, var(--card-bg), var(--card-border));
+}
+.thumb-card .thumb-body {
+	padding: 1em 1.2em 1.3em;
+}
+.thumb-card .thumb-body h3 {
+	margin: 0 0 0.3em;
+	font-size: 1.15em;
+	color: rgb(var(--black));
+}
+.thumb-card .thumb-body p {
+	margin: 0;
+	color: var(--fg-muted);
+	font-size: 0.9em;
 }

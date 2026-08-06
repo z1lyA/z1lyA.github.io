@@ -22,7 +22,7 @@ import Header from '../components/Header.astro';
 				<div>
 					<h1>关于我</h1>
 					<p class="lead">
-						我是 z1lyA，GIS / GeoAI 方向的研究生，关注遥感智能分析与空间数据处理。
+						你好，我是 z1lyA，GIS / GeoAI 方向的研究生，关注遥感智能分析与空间数据处理。
 						这里记录我的学习、作品与思考。
 					</p>
 				</div>
@@ -42,9 +42,24 @@ import Header from '../components/Header.astro';
 
 			<section>
 				<h2>联系</h2>
-				<p>
-					GitHub：<a href="https://github.com/z1lyA" target="_blank" rel="noopener">@z1lyA</a>
-				</p>
+				<ul class="contacts">
+					<li>
+						<span class="c-label">GitHub</span>
+						<a href="https://github.com/z1lyA" target="_blank" rel="noopener">@z1lyA</a>
+					</li>
+					<li>
+						<span class="c-label">小红书</span>
+						<a href="https://xhslink.cn/m/1vi0J7eCuvQ#" target="_blank" rel="noopener">Harry Goldfarb</a>
+					</li>
+					<li>
+						<span class="c-label">哔哩哔哩</span>
+						<a href="https://b23.tv/H3mYjZb" target="_blank" rel="noopener">你卡住我走位了</a>
+					</li>
+					<li>
+						<span class="c-label">邮箱</span>
+						<a href="mailto:ziz1lyaaae89@163.com">ziz1lyaaae89@163.com</a>
+					</li>
+				</ul>
 			</section>
 		</main>
 		<Footer />
@@ -90,6 +105,23 @@ import Header from '../components/Header.astro';
 		border-radius: 999px;
 		padding: 0.5em 1.1em;
 		font-size: 0.9em;
+	}
+	.contacts {
+		list-style: none;
+		padding: 0;
+		margin: 0;
+		display: grid;
+		gap: 0.65em;
+	}
+	.contacts li {
+		display: flex;
+		align-items: center;
+		gap: 0.8em;
+	}
+	.c-label {
+		min-width: 5em;
+		font-weight: 600;
+		color: var(--fg-muted);
 	}
 	section {
 		margin-bottom: 2em;

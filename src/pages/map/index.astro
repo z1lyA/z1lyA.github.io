@@ -1,0 +1,84 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseHead from '../../components/BaseHead.astro';
+import Footer from '../../components/Footer.astro';
+import Header from '../../components/Header.astro';
+import { SITE_DESCRIPTION } from '../../consts';
+
+// 地图页：集合 map 即「地图」（做出来的图）。
+const posts = (await getCollection('map')).sort(
+	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
+);
+---
+
+<!doctype html>
+<html lang="zh-CN">
+	<head>
+		<BaseHead title="地图" description={SITE_DESCRIPTION} />
+	</head>
+	<body>
+		<Header />
+		<main>
+			<h1 class="fade-up">地图</h1>
+			<p class="intro">做出来的图：课程作业与科研中的地图作品、图解说明。代码类项目请前往「项目」。</p>
+
+			<section class="listing" data-per-page="6">
+				<div class="listing-controls">
+					<input
+						type="search"
+						class="listing-search"
+						data-search
+						placeholder="搜索标题…"
+						aria-label="搜索地图标题"
+					/>
+					<div class="tag-filters" data-tags></div>
+					<button type="button" class="listing-reset" data-reset>清除筛选</button>
+				</div>
+				<p class="listing-meta">共 <span data-count>0</span> 项</p>
+
+				<div class="thumb-grid">
+					{
+						posts.map((post) => (
+							<a
+								class="card thumb-card"
+								data-item
+								data-title={post.data.title}
+								data-tags={post.data.tags.join('|')}
+								href={`/map/${post.id}/`}
+							>
+								{post.data.heroImage ? (
+									<Image
+										class="thumb"
+										width={480}
+										height={270}
+										src={post.data.heroImage}
+										alt={post.data.title}
+									/>
+								) : (
+									<div class="thumb-placeholder">地图缩略图</div>
+								)}
+								<div class="thumb-body">
+									<h3>{post.data.title}</h3>
+									<p>{post.data.description}</p>
+								</div>
+							</a>
+						))
+					}
+				</div>
+
+				<div class="listing-empty" data-empty style="display:none">
+					没有匹配的地图，换个关键词或标签试试。
+				</div>
+				<div class="pager" data-pager></div>
+			</section>
+		</main>
+		<Footer />
+	</body>
+</html>
+
+<script>
+	import { initListing } from '../../scripts/listing';
+	const root = document.querySelector<HTMLElement>('.listing');
+	if (root) initListing(root);
+</script>
