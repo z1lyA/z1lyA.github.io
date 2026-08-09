@@ -20,7 +20,9 @@ heroImage: ../../assets/icons/nowtree-icon.png
 - **SQLite (本地)** — 任务数据存 `~/.nowtree/data.db`，跨设备靠手动备份（local-first 哲学）。
 - **状态机而非优先级魔法** — 任务在 `Inbox / Active / Completed` 三态间流转，**系统永不自动把任务推进 Next Actions**，整理权完全在人。
 
-## 已发布能力（v1.0.0）
+## 已发布内容
+
+### （v1.0.0）
 
 - Inbox / Next Actions / Projects / Waiting / Someday 五区
 - 任务字段：title、notes、deadline、priority
