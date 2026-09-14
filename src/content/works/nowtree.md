@@ -1,7 +1,8 @@
 ---
 title: 'NowTree —— 本地优先的 GTD 桌面应用'
-description: '用 Tauri + React 构建的跨平台事务管理工具。数据存本地 SQLite，Inbox 零打扰，已发布 v1.0.0。'
+description: '用 Tauri + React 构建的跨平台事务管理工具。数据存本地 SQLite，Inbox 零打扰，已迭代至 v1.1.3。'
 pubDate: 2026-07-26
+updatedDate: 2026-09-14
 tags: ['Tauri', 'Rust', 'React', 'GTD']
 repoUrl: 'https://github.com/z1lyA/NowTree'
 heroImage: ../../assets/icons/nowtree-icon.png
@@ -16,24 +17,39 @@ heroImage: ../../assets/icons/nowtree-icon.png
 ## 技术栈与关键决策
 
 - **Tauri 2** — 选型理由：Rust 内核 + 系统 WebView，体积比 Electron 小一个数量级（打包 ~6MB），启动 < 200ms。
-- **React + TypeScript** — UI 层，组件化方便后续接入 AI 模块。
-- **SQLite (本地)** — 任务数据存 `~/.nowtree/data.db`，跨设备靠手动备份（local-first 哲学）。
+- **React + TypeScript + Zustand** — UI 与状态层，组件化方便后续接入 AI 模块。
+- **SQLite（本地单表）** — 数据存在本机应用数据目录下的 `.sqlite` 里，local-first 哲学；版本演进尽量做到**零数据库迁移**，多数版本是纯前端改动。
 - **状态机而非优先级魔法** — 任务在 `Inbox / Active / Completed` 三态间流转，**系统永不自动把任务推进 Next Actions**，整理权完全在人。
+- **真相源下沉** — 事务的遍历与级联算法（如「释放整棵子树」）收敛到 service 层，store 只做编排，方便单测覆盖。
 
-## 已发布内容
+## 版本演进（v1.0.0 → v1.1.3）
 
-### （v1.0.0）
+| 版本 | 主要内容 |
+|---|---|
+| **v1.0.0** | Inbox → 四类事务（Next Action / Project / Waiting / Someday）完整 GTD 工作流；三时段规划与启动弹窗；Project 树与子事务；回收站 + JSON 导入导出；托盘化运行；深浅主题；快捷键与拖拽排序 |
+| v1.0.1 | 写入失败不再静默；到期提醒去重；拖拽排序索引修复；相对截止日锚定「修改时刻」 |
+| v1.0.2 | Waiting 到期自动进 Next；「具体日期 = 今天」自动归一为「今日」 |
+| v1.0.3 | 弹窗内拖选文本误触关闭的修复；一键清理提示音 |
+| v1.0.4 | 启动弹窗按当前钟点过滤任务、跨时段边界自动重弹、每日励志语 |
+| v1.1.0 | 新增 Habits 视图（习惯每日复位、可拖拽排序），启动弹窗按时段问候 |
+| v1.1.1 | 时间要求新增「明天 / 下周」相对类型（到期自动翻转）；习惯可选早 / 午 / 晚时段 |
+| v1.1.2 | 时段分界线可自定义（早 / 午 / 晚各自起点小时）；「展示在 Next」开关收进编辑弹窗；**移除 Habits 视图** |
+| v1.1.3 | 父事务改类别时释放整棵子树（不再凭空消失）；「展示在 Next」开关按来源收口；**拖拽到垃圾桶快捷删除**（软删除 + 整棵子树撤销） |
 
-- Inbox / Next Actions / Projects / Waiting / Someday 五区
-- 任务字段：title、notes、deadline、priority
-- 批量操作、排序、回收站
+> **关于 v1.1.2 移除 Habits**：习惯曾是纯前端概念（仅靠 `category='habit'` 文本值区分），移除即纯代码删除，数据库表结构无需任何调整，也不影响既有数据。
+
+## 几处工程细节
+
+- **软删除 + 级联撤销**：删除非 Inbox 事务会连整棵子树（父 + 所有后代）一起进回收站，并弹出几秒的撤销窗口；后端软删只向下级联，撤销时显式逐条恢复每个子树成员。
+- **回收站护栏**：Project 子事务只在 Project 视图里渲染，若其父事务已不在列表，单独恢复会得到「永远看不见的孤儿」——因此被显式拦截并提示。
+- **状态收口而非堆开关**：例如「展示在 Next」的开关，先后经历「行内 → 编辑弹窗 → 只在 Next 视图打开时出现」三次收敛，把重复入口逐个砍掉。
+- **测试**：`tsc --noEmit` 零错误；`vitest run` 54 项通过（v1.1.3 时点，本次新增 12 项覆盖释放触发条件与恢复拦截）。
 
 ## 路线图（已规划未做）
 
-- 主题（深/浅/跟随系统）
 - AI 整理（Inbox 自动分类、周报月报）
 - 多设备同步（暂不做云端，倾向 WebDAV）
 
 ## 仓库
 
-[github.com/z1lyA/NowTree](https://github.com/z1lyA/NowTree) — v1.0.0 已发布，欢迎 Star / Issue。
+[github.com/z1lyA/NowTree](https://github.com/z1lyA/NowTree) — 最新 **v1.1.3**，欢迎 Star / Issue。
