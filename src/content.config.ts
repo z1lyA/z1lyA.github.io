@@ -16,6 +16,8 @@ const frontmatter = ({ image }: { image: any }) =>
 		tags: z.array(z.string()).default([]),
 		repoUrl: z.string().url().optional(),
 		heroImage: z.optional(image()),
+		// 头图呈现方式：wide = 宽幅大图（照片/地图，默认）；icon = 方形应用图标（不裁成 2:1）
+		heroStyle: z.enum(['wide', 'icon']).default('wide'),
 	});
 
 const map = defineCollection({

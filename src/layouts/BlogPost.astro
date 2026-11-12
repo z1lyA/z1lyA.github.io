@@ -8,7 +8,7 @@ import Header from '../components/Header.astro';
 
 type Props = CollectionEntry<'blog'>['data'];
 
-const { title, description, pubDate, updatedDate, heroImage, repoUrl } = Astro.props;
+const { title, description, pubDate, updatedDate, heroImage, heroStyle, repoUrl } = Astro.props;
 ---
 
 <html lang="zh-CN">
@@ -28,6 +28,16 @@ const { title, description, pubDate, updatedDate, heroImage, repoUrl } = Astro.p
 				margin: 0 auto;
 				border-radius: 12px;
 				box-shadow: var(--box-shadow);
+			}
+			/* 图标型头图：按方形原比例居中显示，别拉成 2:1 */
+			.hero-image.is-icon {
+				margin-top: 1.2em;
+			}
+			.hero-image.is-icon img {
+				width: 132px;
+				height: auto;
+				border-radius: 0;
+				box-shadow: none;
 			}
 			.prose {
 				width: 720px;
@@ -74,8 +84,13 @@ const { title, description, pubDate, updatedDate, heroImage, repoUrl } = Astro.p
 		<Header />
 		<main>
 			<article>
-				<div class="hero-image">
-					{heroImage && <Image width={1020} height={510} src={heroImage} alt="" />}
+				<div class={`hero-image${heroStyle === 'icon' ? ' is-icon' : ''}`}>
+					{heroImage &&
+						(heroStyle === 'icon' ? (
+							<Image width={264} height={264} src={heroImage} alt={title} />
+						) : (
+							<Image width={1020} height={510} src={heroImage} alt="" />
+						))}
 				</div>
 				<div class="prose">
 					<div class="title">
