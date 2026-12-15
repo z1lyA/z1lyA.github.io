@@ -1,16 +1,31 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseHead from '../../components/BaseHead.astro';
+import ChartBackdrop from '../../components/ChartBackdrop.astro';
 import Footer from '../../components/Footer.astro';
-import FormattedDate from '../../components/FormattedDate.astro';
 import Header from '../../components/Header.astro';
+import ListingShell from '../../components/listing/ListingShell.astro';
+import PageHead from '../../components/listing/PageHead.astro';
 import { SITE_DESCRIPTION } from '../../consts';
+import '../../styles/listing-pages.css';
 
-// 笔记页：集合 notes 即「笔记」（写下来的东西）。
-// 地图与代码作品请前往各自的栏目。
+// 笔记页：集合 notes 即「笔记」（写下来的东西）。地图与代码作品请前往各自的栏目。
+// 结构：页头注记 + 搜索/标签/分页（src/scripts/listing.ts）+ 卷宗行列表（非卡片）。
 const posts = (await getCollection('notes')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+// 页头右侧按年份统计（真实数据，倒序）
+const yearCounts = Array.from(
+	posts.reduce((acc, post) => {
+		const year = String(post.data.pubDate.getUTCFullYear());
+		acc.set(year, (acc.get(year) ?? 0) + 1);
+		return acc;
+	}, new Map<string, number>()),
+).sort((a, b) => Number(b[0]) - Number(a[0]));
 ---
 
 <!doctype html>
@@ -19,59 +34,55 @@ const posts = (await getCollection('notes')).sort(
 		<BaseHead title="笔记" description={SITE_DESCRIPTION} />
 	</head>
 	<body>
+		<ChartBackdrop />
 		<Header />
-		<main>
-			<h1 class="fade-up">笔记</h1>
-			<p class="intro">写下来的东西：课堂随记、论文速记、技术心得。地图与代码项目请前往对应栏目。</p>
-
-			<section class="listing" data-per-page="6">
-				<div class="listing-controls">
-					<input
-						type="search"
-						class="listing-search"
-						data-search
-						placeholder="搜索标题…"
-						aria-label="搜索笔记标题"
-					/>
-					<div class="tag-filters" data-tags></div>
-					<button type="button" class="listing-reset" data-reset>清除筛选</button>
+		<main class="page">
+			<PageHead
+				kicker="NOTES / INDEX"
+				title="笔记"
+				lede="写下来的东西：课堂随记、论文速记、技术心得。地图与代码项目请前往对应栏目。"
+			>
+				<div slot="meta" class="head-meta">
+					<b>共 {pad2(posts.length)} 篇</b>
+					{yearCounts.map(([year, count]) => <span>{year} · {pad2(count)}</span>)}
 				</div>
-				<p class="listing-meta">共 <span data-count>0</span> 篇</p>
+			</PageHead>
 
-				<ul class="note-list">
+			<ListingShell
+				perPage={6}
+				unit="篇"
+				placeholder="搜索笔记标题…"
+				ariaLabel="搜索笔记标题"
+				emptyText="这里还没有匹配的笔记，换个关键词或标签试试。"
+			>
+				<ul class="dossier-list">
 					{
-						posts.map((post) => (
+						posts.map((post, i) => (
 							<li
+								class="dossier-item"
 								data-item
 								data-title={post.data.title}
 								data-tags={post.data.tags.join('|')}
 							>
-								<a class="note-row" href={`/blog/${post.id}/`}>
-									<h3>{post.data.title}</h3>
-									<div class="note-meta">
-										<FormattedDate date={post.data.pubDate} />
-										<span class="note-tags">
-											{post.data.tags.map((t) => <span>{t}</span>)}
-										</span>
+								<a class="dossier-row" href={`/blog/${post.id}/`}>
+									<div class="dossier-main">
+										<h2 class="dossier-title">{post.data.title}</h2>
+										<p class="dossier-desc">{post.data.description}</p>
+										<div class="dossier-tags">{post.data.tags.join(' / ')}</div>
+									</div>
+									<div class="dossier-side">
+										<time datetime={post.data.pubDate.toISOString()}>
+											{iso(post.data.pubDate)}
+										</time>
+										<span class="dossier-no">N{pad2(i + 1)}</span>
 									</div>
 								</a>
 							</li>
 						))
 					}
 				</ul>
-
-				<div class="listing-empty" data-empty style="display:none">
-					这里还没有匹配的笔记，换个关键词或标签试试。
-				</div>
-				<div class="pager" data-pager></div>
-			</section>
+			</ListingShell>
 		</main>
 		<Footer />
 	</body>
 </html>
-
-<script>
-	import { initListing } from '../../scripts/listing';
-	const root = document.querySelector<HTMLElement>('.listing');
-	if (root) initListing(root);
-</script>

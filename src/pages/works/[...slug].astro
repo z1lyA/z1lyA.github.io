@@ -1,23 +1,33 @@
 ---
 import { type CollectionEntry, getCollection, render } from 'astro:content';
 import BlogPost from '../../layouts/BlogPost.astro';
+import { detailContext, type DetailContext } from '../../components/detail/detail';
 
 // 项目类单页路由：/works/<slug>/
 // 集合 works 即「项目」（代码项目等做出来的东西）。
 // 地图走 /map/<slug>/，笔记走 /blog/<slug>/。
+// 详情页布局需要：正文 body（字数统计）、h2 标题（目录）、上下篇 + 相关条目（卷宗栏）。
 export async function getStaticPaths() {
 	const posts = await getCollection('works');
 	return posts.map((post) => ({
 		params: { slug: post.id },
-		props: post,
+		props: { post, context: detailContext(posts, post.id, 'works') },
 	}));
 }
-type Props = CollectionEntry<'works'>;
 
-const post = Astro.props;
-const { Content } = await render(post);
+type Props = { post: CollectionEntry<'works'>; context: DetailContext };
+
+const { post, context } = Astro.props;
+const { Content, headings } = await render(post);
 ---
 
-<BlogPost {...post.data}>
+<BlogPost
+	post={post}
+	headings={headings}
+	number={context.number}
+	prev={context.prev}
+	next={context.next}
+	related={context.related}
+>
 	<Content />
 </BlogPost>

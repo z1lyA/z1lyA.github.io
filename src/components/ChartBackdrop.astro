@@ -1,0 +1,47 @@
+---
+// 航图底：黑底 + CSS 双密度经纬网 + 四角裁切标记 + 被视口裁切的罗盘玫瑰 + 颗粒。
+// 放在页面内容之外的固定层，z-index 0；页面内容用 .page / 自身层级压在它上面。
+interface Props {
+	compass?: boolean;
+	grain?: boolean;
+	class?: string;
+}
+
+const { compass = true, grain = true, class: className } = Astro.props;
+---
+
+<div class:list={['chart-sheet', className]} aria-hidden="true">
+	<span class="cm cm-tl"></span>
+	<span class="cm cm-tr"></span>
+	<span class="cm cm-bl"></span>
+	<span class="cm cm-br"></span>
+	{
+		compass && (
+			<svg class="compass" viewBox="0 0 460 460" focusable="false">
+				<g fill="none" stroke="rgba(232,238,244,.16)">
+					<circle cx="230" cy="230" r="208" />
+					<circle cx="230" cy="230" r="96" />
+					<circle cx="230" cy="230" r="5" />
+				</g>
+				<g stroke="rgba(232,238,244,.2)">
+					<path d="M230 12V230M230 230V448M12 230H230M230 230H448" />
+					<path
+						d="M76 76 230 230M230 230 384 384M384 76 230 230M230 230 76 384"
+						stroke="rgba(232,238,244,.1)"
+					/>
+				</g>
+				<g stroke="rgba(232,238,244,.34)">
+					<path d="M230 14v20M230 426v20M14 230h20M426 230h20" />
+				</g>
+				<g stroke="rgba(232,238,244,.22)">
+					<path d="M365 95l14-14M95 365l-14 14M365 365l14 14M95 95l-14-14" />
+				</g>
+				<text x="230" y="44" text-anchor="middle">N</text>
+				<text x="230" y="432" text-anchor="middle">S</text>
+				<text x="36" y="234" text-anchor="middle">W</text>
+				<text x="424" y="234" text-anchor="middle">E</text>
+			</svg>
+		)
+	}
+</div>
+{grain && <div class="grain" aria-hidden="true"></div>}

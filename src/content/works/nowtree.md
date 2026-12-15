@@ -1,8 +1,8 @@
 ---
 title: 'NowTree —— 本地优先的 GTD 桌面应用'
-description: '用 Tauri 2 + React 构建的 Windows 事务管理工具：任务存本地 SQLite，Inbox 零打扰、系统从不替你整理；已迭代至 v1.1.8，主程序约 6MB，带自绘提醒窗与签名自动更新。'
+description: '用 Tauri 2 + React 构建的 Windows 事务管理工具：任务存本地 SQLite，Inbox 零打扰；已演进至 v1.2.0，建立尤加利设计基座与毛玻璃侧栏，补齐每日备份、版本化迁移与只读历史年表导出。'
 pubDate: 2026-07-26
-updatedDate: 2026-11-12
+updatedDate: 2026-12-10
 tags: ['Tauri', 'Rust', 'React', 'GTD']
 repoUrl: 'https://github.com/z1lyA/NowTree'
 heroImage: ../../assets/icons/nowtree-icon.png
@@ -43,6 +43,10 @@ heroStyle: icon
 | v1.1.6 | 一键清理 / 批量删除改「点了就删 + 5 秒撤销条」，撤销按整棵子树 ID 回滚；清空回收站改独立确认框；15 个弹窗默认不再点遮罩关闭，防丢草稿 |
 | v1.1.7 | 菜单新增「检查更新」：拉 GitHub 上的静态清单、校验签名后应用内下载安装并自动重启（没有跳过校验的开关）；修「跟随系统」主题恒为浅色；修启动闪深色；README 按普通使用者整篇重排 |
 | v1.1.8 | 纯收尾：检查失败也能打开发布页（5 秒动作 toast）；发布说明截断口径三处统一为「最多 8 行」；证书 / TLS 错误不再误报成「签名被篡改」；三处重复的环境判断收进 `isTauri.ts` |
+| v1.1.9 | 提醒弹窗改版：多卡改为**一卡一窗口**纵向排列；Windows 下用 `DWMWA_WINDOW_CORNER_PREFERENCE` 系统圆角 + `corner-shape: squircle` 消除黑角与 8px 透明黑边 |
+| v1.1.10 | 地基加固：启动 `PRAGMA integrity_check` 后 `VACUUM INTO` 每日自动备份（保留 7 份）、`PRAGMA user_version` 版本化迁移、本地文件日志 + 前端 `ErrorBoundary`、自建双列 `TimeWheel` 滚轮 |
+| v1.1.11 | 取消「回收站」，改为**只读「历史」大弹窗**与按月 Markdown 年表导出；「一键清理」升级为「归档」；所有删除改为物理删除 + 5 秒快照撤销条，补齐 Project 子任务完成联动 |
+| **v1.2.0** | 设计基座里程碑：建立全站 CSS Design Tokens（深色优先 + 尤加利主色）、196px 毛玻璃侧栏，并在 Next Actions 落地「1 大 + 2 小」主次聚焦布局 |
 
 > **关于 v1.1.2 移除 Habits**：习惯曾是纯前端概念（仅靠 `category='habit'` 文本值区分），移除即纯代码删除，数据库表结构无需任何调整，也不影响既有数据。
 >
@@ -88,4 +92,4 @@ heroStyle: icon
 
 ## 仓库
 
-[github.com/z1lyA/NowTree](https://github.com/z1lyA/NowTree) — 最新 **v1.1.8**（2026-11-12），欢迎 Star / Issue。
+[github.com/z1lyA/NowTree](https://github.com/z1lyA/NowTree) — 最新代码已演进至 **v1.2.0**（2026-12-10，Release 为 v1.1.8），欢迎 Star / Issue。

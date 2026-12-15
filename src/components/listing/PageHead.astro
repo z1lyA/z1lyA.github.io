@@ -1,0 +1,20 @@
+---
+// 列表 / 动态 / 关于 共用页头：kicker + 宋体大标题 + lede + 右侧等宽注记（具名插槽 meta）。
+// 样式见 src/styles/listing-pages.css（.list-head / .list-head-main / .head-meta）。
+interface Props {
+	kicker: string;
+	title: string;
+	lede?: string;
+}
+
+const { kicker, title, lede } = Astro.props;
+---
+
+<header class="page-head list-head">
+	<div class="list-head-main">
+		<span class="kicker">{kicker}</span>
+		<h1>{title}</h1>
+		{lede && <p class="lede">{lede}</p>}
+	</div>
+	<slot name="meta" />
+</header>

@@ -1,7 +1,19 @@
 ---
 import BaseHead from '../components/BaseHead.astro';
+import ChartBackdrop from '../components/ChartBackdrop.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import PageHead from '../components/listing/PageHead.astro';
+import '../styles/listing-pages.css';
+
+// 关于：航图注记表。内容全部来自本站原有 about 文案与真实链接（未新增任何联系方式）。
+// 分组：坐标 / 工具 / 技能 / 联系；2×2 版式（01/03 左栏、02/04 右栏）平衡左右构图。
+const groups = [
+	{ id: '01', title: '坐标 / ORIENTATION' },
+	{ id: '02', title: '工具 / TOOLBOX' },
+	{ id: '03', title: '技能 / SKILLS' },
+	{ id: '04', title: '联系 / CONTACT' },
+];
 ---
 
 <!doctype html>
@@ -10,126 +22,122 @@ import Header from '../components/Header.astro';
 		<BaseHead title="关于" description="关于 z1lyA" />
 	</head>
 	<body>
+		<ChartBackdrop />
 		<Header />
-		<main class="about">
-			<div class="about-hero fade-up">
-				<img
-					class="avatar"
-					src="/avatar.jpg"
-					alt="z1lyA"
-					onerror="this.style.display='none'"
-				/>
-				<div>
-					<h1>关于我</h1>
-					<p class="lead">
-						你好，我是 z1lyA，GIS / GeoAI 方向的研究生，关注遥感智能分析与空间数据处理。
-						这里记录我的学习、作品与思考。
-					</p>
+		<main class="page">
+			<PageHead
+				kicker="ABOUT / ANNOTATION"
+				title="关于"
+				lede="你好，我是 z1lyA，GIS / GeoAI 方向的研究生，关注遥感智能分析与空间数据处理。这里记录我的学习、作品与思考。"
+			>
+				<div slot="meta" class="head-meta">
+					<b>z1lyA</b>
+					<span>GIS / GeoAI</span>
 				</div>
+			</PageHead>
+
+			<div class="anno-groups">
+				<section class="anno-group" aria-labelledby="anno-orientation">
+					<h2 class="anno-group-title" id="anno-orientation">
+						<span class="anno-idx">{groups[0].id}</span>
+						<span class="anno-name">{groups[0].title}</span>
+					</h2>
+					<dl class="anno-table">
+						<div class="anno-row">
+							<dt>方向</dt>
+							<dd>GIS / GeoAI</dd>
+						</div>
+						<div class="anno-row">
+							<dt>身份</dt>
+							<dd>研究生</dd>
+						</div>
+						<div class="anno-row">
+							<dt>关注</dt>
+							<dd>遥感智能分析 · 空间数据处理</dd>
+						</div>
+						<div class="anno-row">
+							<dt>记录</dt>
+							<dd>学习、作品与思考</dd>
+						</div>
+					</dl>
+				</section>
+
+				<section class="anno-group" aria-labelledby="anno-toolbox">
+					<h2 class="anno-group-title" id="anno-toolbox">
+						<span class="anno-idx">{groups[1].id}</span>
+						<span class="anno-name">{groups[1].title}</span>
+					</h2>
+					<dl class="anno-table">
+						<div class="anno-row">
+							<dt>遥感平台</dt>
+							<dd>Google Earth Engine</dd>
+						</div>
+						<div class="anno-row">
+							<dt>Web</dt>
+							<dd>Astro / React</dd>
+						</div>
+						<div class="anno-row">
+							<dt>桌面</dt>
+							<dd>Tauri / Rust</dd>
+						</div>
+					</dl>
+				</section>
+
+				<section class="anno-group" aria-labelledby="anno-skills">
+					<h2 class="anno-group-title" id="anno-skills">
+						<span class="anno-idx">{groups[2].id}</span>
+						<span class="anno-name">{groups[2].title}</span>
+					</h2>
+					<dl class="anno-table">
+						<div class="anno-row">
+							<dt>空间分析</dt>
+							<dd>GIS 空间分析</dd>
+						</div>
+						<div class="anno-row">
+							<dt>影像处理</dt>
+							<dd>遥感影像处理</dd>
+						</div>
+						<div class="anno-row">
+							<dt>编程</dt>
+							<dd>Python &amp; 深度学习</dd>
+						</div>
+					</dl>
+				</section>
+
+				<section class="anno-group" aria-labelledby="anno-contact">
+					<h2 class="anno-group-title" id="anno-contact">
+						<span class="anno-idx">{groups[3].id}</span>
+						<span class="anno-name">{groups[3].title}</span>
+					</h2>
+					<dl class="anno-table">
+						<div class="anno-row">
+							<dt>GitHub</dt>
+							<dd>
+								<a href="https://github.com/z1lyA" target="_blank" rel="noopener">@z1lyA</a>
+							</dd>
+						</div>
+						<div class="anno-row">
+							<dt>小红书</dt>
+							<dd>
+								<a href="https://xhslink.cn/m/1vi0J7eCuvQ#" target="_blank" rel="noopener">
+									Harry Goldfarb
+								</a>
+							</dd>
+						</div>
+						<div class="anno-row">
+							<dt>哔哩哔哩</dt>
+							<dd>
+								<a href="https://b23.tv/H3mYjZb" target="_blank" rel="noopener">你卡住我走位了</a>
+							</dd>
+						</div>
+						<div class="anno-row">
+							<dt>邮箱</dt>
+							<dd><a href="mailto:ziz1lyaaae89@163.com">ziz1lyaaae89@163.com</a></dd>
+						</div>
+					</dl>
+				</section>
 			</div>
-
-			<section>
-				<h2>技能栈</h2>
-				<ul class="skills">
-					<li>GIS 空间分析</li>
-					<li>Google Earth Engine</li>
-					<li>Python & 深度学习</li>
-					<li>遥感影像处理</li>
-					<li>Web 开发（Astro / React）</li>
-					<li>桌面应用（Tauri / Rust）</li>
-				</ul>
-			</section>
-
-			<section>
-				<h2>联系</h2>
-				<ul class="contacts">
-					<li>
-						<span class="c-label">GitHub</span>
-						<a href="https://github.com/z1lyA" target="_blank" rel="noopener">@z1lyA</a>
-					</li>
-					<li>
-						<span class="c-label">小红书</span>
-						<a href="https://xhslink.cn/m/1vi0J7eCuvQ#" target="_blank" rel="noopener">Harry Goldfarb</a>
-					</li>
-					<li>
-						<span class="c-label">哔哩哔哩</span>
-						<a href="https://b23.tv/H3mYjZb" target="_blank" rel="noopener">你卡住我走位了</a>
-					</li>
-					<li>
-						<span class="c-label">邮箱</span>
-						<a href="mailto:ziz1lyaaae89@163.com">ziz1lyaaae89@163.com</a>
-					</li>
-				</ul>
-			</section>
 		</main>
 		<Footer />
 	</body>
 </html>
-
-<style>
-	.about {
-		max-width: 720px;
-	}
-	.about-hero {
-		display: flex;
-		align-items: center;
-		gap: 1.5em;
-		margin: 1.5em 0 2.5em;
-	}
-	.avatar {
-		width: 96px;
-		height: 96px;
-		border-radius: 50%;
-		object-fit: cover;
-		border: 2px solid var(--card-border);
-		flex-shrink: 0;
-	}
-	.about-hero h1 {
-		margin: 0 0 0.3em;
-	}
-	.lead {
-		margin: 0;
-		color: var(--fg-muted);
-	}
-	.skills {
-		display: flex;
-		flex-wrap: wrap;
-		gap: 0.6em;
-		list-style: none;
-		padding: 0;
-		margin: 0;
-	}
-	.skills li {
-		background: var(--card-bg);
-		border: 1px solid var(--card-border);
-		border-radius: 999px;
-		padding: 0.5em 1.1em;
-		font-size: 0.9em;
-	}
-	.contacts {
-		list-style: none;
-		padding: 0;
-		margin: 0;
-		display: grid;
-		gap: 0.65em;
-	}
-	.contacts li {
-		display: flex;
-		align-items: center;
-		gap: 0.8em;
-	}
-	.c-label {
-		min-width: 5em;
-		font-weight: 600;
-		color: var(--fg-muted);
-	}
-	section {
-		margin-bottom: 2em;
-	}
-	@media (max-width: 720px) {
-		.about-hero {
-			flex-direction: column;
-			text-align: center;
-		}
-	}
-</style>

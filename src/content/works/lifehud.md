@@ -1,8 +1,9 @@
 ---
 title: 'LifeHud —— 长在 DSH 里的个人工作台'
-description: '把「今天该干什么、外面什么情况、昨天停在哪」拼成一屏：只读聚合 NowTree 任务、天气与 DSH 会话，专注与热力数据由自己写的 PowerShell 采集器采，不装第三方追踪器。'
+description: '把「今天该干什么、外面什么情况、昨天停在哪」与 DSH 工具管理并成一屏：v2.0.0 物理并入 dsh-toolshed（技能/插件/归档/MCP/重启），卡片墙定稿 2+3+3 并接入蜂记账只读账本。'
 pubDate: 2026-11-12
-tags: ['DSH', 'Plugin', 'Node.js', '量化自我']
+updatedDate: 2026-12-10
+tags: ['DSH', 'Plugin', 'Node.js', 'TypeScript', '量化自我']
 repoUrl: 'https://github.com/z1lyA/dsh-lifehud'
 heroImage: ../../assets/icons/lifehud-icon.png
 heroStyle: icon
@@ -90,4 +91,12 @@ plugin_manager({ action: 'install_bundle', target: '<本仓库路径>/plugin' })
 
 ## 仓库
 
-[github.com/z1lyA/dsh-lifehud](https://github.com/z1lyA/dsh-lifehud) — MIT，当前自用版本 **v1.1.2**，欢迎 Star / Issue。
+[github.com/z1lyA/dsh-lifehud](https://github.com/z1lyA/dsh-lifehud) — MIT，已迭代至 **v2.0.0**（2026-12-10），原 [dsh-toolshed](https://github.com/z1lyA/dsh-toolshed) 已归档并完整并入本仓库，欢迎 Star / Issue。
+
+---
+
+## v1.2 → v2.0.0 演进：从卡片墙到统一工作台
+
+- **卡片墙定稿 2 + 3 + 3（v1.2）**：12 格栅格一屏放下 8 张卡（天气 / 体重占首行主卡，其余两行 3+3 等宽），专注、体重、记账三张卡支持点开详情浮层（不写 URL、不进浏览器历史），并新增 Host 侧倒计时卡。
+- **只读接入蜂记账 BeeCount（v1.2）**：直接只读打开自建蜂记账的 `beecount.db`（WAL 模式打不开则拷贝临时副本，绝不原地写），按账本自己的 `month_start_day` 与 `datetime(happened_at, 'localtime')` 统计今日支出、本月结余与近 7 天柱状图。
+- **物理并入 `dsh-toolshed`（v2.0.0）**：把原工具棚的四个管理页（**技能 / 插件 / 归档 / MCP**）与右上角「重启服务」并入 LifeHud，顶部导航统一为 `总览 · 技能 · 插件 · 归档 · MCP · 网页对话 ↗`。手写部分（卡片墙 / Host / 采集器）继续保持零依赖零构建，四个 TS/TSX 工具页走 esbuild 按需加载并支持 DOM 保活；原有数据目录（`~/.dsh/skills`、`~/.dsh/session-admin`、`cordis.patch.yml`）一行不搬。

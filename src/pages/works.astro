@@ -2,15 +2,37 @@
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import ChartBackdrop from '../components/ChartBackdrop.astro';
 import Footer from '../components/Footer.astro';
 import Header from '../components/Header.astro';
+import ListingShell from '../components/listing/ListingShell.astro';
+import PageHead from '../components/listing/PageHead.astro';
 import { SITE_DESCRIPTION } from '../consts';
+import '../styles/listing-pages.css';
 
-// 项目页：集合 works 即「项目」（代码项目等做出来的东西）。
-// 地图作品请前往「地图」页（/map）。
+// 项目页：集合 works 即「项目」（代码项目等做出来的东西）。地图作品请前往「地图」页（/map）。
+// 结构：页头注记 + 搜索/标签/分页（src/scripts/listing.ts）+ 3 列图版网格。
 const posts = (await getCollection('works')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
+
+const iso = (date: Date) => date.toISOString().slice(0, 10);
+const latest = posts.length ? iso(posts[0].data.pubDate).replaceAll('-', '.') : '—';
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+// 无头图项目的图版只用真实信息：repoUrl 解析出的 host 与 owner/repo（不新编数据）
+const repoParts = (post: (typeof posts)[number]) => {
+	if (!post.data.repoUrl) return null;
+	try {
+		const url = new URL(post.data.repoUrl);
+		const segments = url.pathname.replace(/^\/+|\/+$/g, '').split('/');
+		return { host: url.host, owner: segments[0] ?? '', name: segments[1] ?? '' };
+	} catch {
+		return null;
+	}
+};
+
+const cards = posts.map((post, i) => ({ post, no: pad2(i + 1), repo: repoParts(post) }));
 ---
 
 <!doctype html>
@@ -19,69 +41,92 @@ const posts = (await getCollection('works')).sort(
 		<BaseHead title="项目" description={SITE_DESCRIPTION} />
 	</head>
 	<body>
+		<ChartBackdrop />
 		<Header />
-		<main>
-			<h1 class="fade-up">项目</h1>
-			<p class="intro">做出来的代码项目：桌面应用、小工具、科研技能箱。地图作品请前往「地图」。</p>
-
-			<section class="listing" data-per-page="6">
-				<div class="listing-controls">
-					<input
-						type="search"
-						class="listing-search"
-						data-search
-						placeholder="搜索标题…"
-						aria-label="搜索项目标题"
-					/>
-					<div class="tag-filters" data-tags></div>
-					<button type="button" class="listing-reset" data-reset>清除筛选</button>
+		<main class="page">
+			<PageHead
+				kicker="WORKS / INDEX"
+				title="项目"
+				lede="做出来的代码项目：桌面应用、小工具、科研技能箱。地图作品请前往「地图」。"
+			>
+				<div slot="meta" class="head-meta">
+					<b>收录 {pad2(posts.length)} 项</b>
+					<span>最近更新 {latest}</span>
 				</div>
-				<p class="listing-meta">共 <span data-count>0</span> 项</p>
+			</PageHead>
 
-				<div class="thumb-grid">
+			<ListingShell
+				perPage={6}
+				unit="项"
+				placeholder="搜索项目标题…"
+				ariaLabel="搜索项目标题"
+				emptyText="没有匹配的项目，换个关键词或标签试试。"
+			>
+				<div class="works-grid">
 					{
-						posts.map((post) => (
+						cards.map(({ post, no, repo }) => (
 							<a
-								class="card thumb-card"
+								class="work-cell"
 								data-item
 								data-title={post.data.title}
 								data-tags={post.data.tags.join('|')}
 								href={`/works/${post.id}/`}
 							>
-								{post.data.heroImage ? (
-									<Image
-										class="thumb thumb-icon"
-										width={256}
-										height={256}
-										src={post.data.heroImage}
-										alt={post.data.title}
-									/>
-								) : (
-									<div class="thumb-placeholder">
-										{post.data.repoUrl ? '代码项目' : '项目'}
+								<div class:list={['work-plate', !post.data.heroImage && 'is-blank']}>
+									<span class="work-no">{no}</span>
+									{post.data.heroImage ? (
+										<Image
+											class:list={['work-img', post.data.heroStyle === 'icon' && 'is-icon']}
+											src={post.data.heroImage}
+											alt={post.data.title}
+											width={post.data.heroStyle === 'icon' ? 256 : 800}
+											height={
+												post.data.heroStyle === 'icon'
+													? 256
+													: Math.round(
+															(800 * post.data.heroImage.height) / post.data.heroImage.width,
+														)
+											}
+										/>
+									) : (
+										<>
+											<span class="plate-inner" aria-hidden="true" />
+											<span class="plate-blank-note">
+												<span class="plate-target" aria-hidden="true">
+													<span class="plate-target-ring" />
+													<span class="plate-target-h" />
+													<span class="plate-target-v" />
+													<span class="plate-target-dot" />
+												</span>
+												<span class="plate-label">
+													<span class="plate-kicker">CODE PROJECT</span>
+													{repo && (
+														<span class="plate-repo">
+															{repo.owner} / {repo.name}
+														</span>
+													)}
+												</span>
+											</span>
+											{repo && <span class="plate-host" aria-hidden="true">{repo.host}</span>}
+										</>
+									)}
+								</div>
+								<div class="work-body">
+									<h2 class="work-title">{post.data.title}</h2>
+									<p class="work-desc">{post.data.description}</p>
+									<div class="work-foot">
+										<span class="work-tags">{post.data.tags.join(' / ')}</span>
+										<time datetime={post.data.pubDate.toISOString()}>
+											{iso(post.data.pubDate)}
+										</time>
 									</div>
-								)}
-								<div class="thumb-body">
-									<h3>{post.data.title}</h3>
-									<p>{post.data.description}</p>
 								</div>
 							</a>
 						))
 					}
 				</div>
-
-				<div class="listing-empty" data-empty style="display:none">
-					没有匹配的项目，换个关键词或标签试试。
-				</div>
-				<div class="pager" data-pager></div>
-			</section>
+			</ListingShell>
 		</main>
 		<Footer />
 	</body>
 </html>
-
-<script>
-	import { initListing } from '../scripts/listing';
-	const root = document.querySelector<HTMLElement>('.listing');
-	if (root) initListing(root);
-</script>

@@ -1,0 +1,47 @@
+---
+// 列表页外壳：搜索 / 标签筛选 / 分页 的 DOM 契约 + 交互初始化。
+// 交互逻辑保持在 src/scripts/listing.ts（未改动），这里只提供 global.css 约定的
+// data-* 接口与 class 结构；class 名与 data-* 名称不要改。
+// 用法：<ListingShell perPage={6} unit="项" ...> 这里放 [data-item] 列表 </ListingShell>
+interface Props {
+	perPage?: number;
+	placeholder?: string;
+	ariaLabel?: string;
+	unit?: string;
+	emptyText?: string;
+}
+
+const {
+	perPage = 6,
+	placeholder = '搜索标题…',
+	ariaLabel = '搜索标题',
+	unit = '项',
+	emptyText = '没有匹配的内容，换个关键词或标签试试。',
+} = Astro.props;
+---
+
+<section class="listing" data-per-page={perPage}>
+	<div class="listing-controls">
+		<input
+			type="search"
+			class="listing-search"
+			data-search
+			placeholder={placeholder}
+			aria-label={ariaLabel}
+		/>
+		<div class="tag-filters" data-tags></div>
+		<button type="button" class="listing-reset" data-reset>清除筛选</button>
+	</div>
+	<p class="listing-meta">共 <span data-count>0</span> {unit}</p>
+
+	<slot />
+
+	<div class="listing-empty" data-empty style="display:none">{emptyText}</div>
+	<div class="pager" data-pager></div>
+</section>
+
+<script>
+	import { initListing } from '../../scripts/listing';
+
+	document.querySelectorAll<HTMLElement>('.listing').forEach((root) => initListing(root));
+</script>

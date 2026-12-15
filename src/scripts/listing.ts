@@ -22,19 +22,30 @@ export function initListing(root: HTMLElement): void {
 	let query = '';
 	let page = 1;
 
-	// 汇总本页所有标签
-	const tagSet = new Set<string>();
+	// 汇总本页所有标签（按出现频次降序，同频按中文拼音序），避免高频标签被字母序埋没
+	const tagCounts = new Map<string, number>();
 	for (const it of items) {
 		for (const t of (it.dataset.tags || '').split('|')) {
-			if (t) tagSet.add(t);
+			if (t) tagCounts.set(t, (tagCounts.get(t) ?? 0) + 1);
 		}
 	}
-	const allTags = Array.from(tagSet).sort((a, b) => a.localeCompare(b, 'zh-Hans-CN'));
+	const allTags = Array.from(tagCounts.keys()).sort(
+		(a, b) => (tagCounts.get(b)! - tagCounts.get(a)!) || a.localeCompare(b, 'zh-Hans-CN'),
+	);
 
-	for (const t of allTags) {
+	const MAX_COLLAPSED_TAGS = 10;
+	let tagsExpanded = false;
+	const extraChips: HTMLButtonElement[] = [];
+	let syncMore: (() => void) | null = null;
+
+	allTags.forEach((t, idx) => {
 		const chip = document.createElement('button');
 		chip.type = 'button';
 		chip.className = 'tag-chip';
+		if (idx >= MAX_COLLAPSED_TAGS) {
+			chip.classList.add('is-hidden');
+			extraChips.push(chip);
+		}
 		chip.textContent = t;
 		chip.setAttribute('aria-pressed', 'false');
 		chip.addEventListener('click', () => {
@@ -51,6 +62,29 @@ export function initListing(root: HTMLElement): void {
 			render();
 		});
 		tagsWrap?.appendChild(chip);
+	});
+
+	if (extraChips.length > 0 && tagsWrap) {
+		const moreBtn = document.createElement('button');
+		moreBtn.type = 'button';
+		moreBtn.className = 'tag-chip is-more';
+		moreBtn.setAttribute('aria-expanded', 'false');
+		syncMore = () => {
+			for (const c of extraChips) {
+				const keepVisible = tagsExpanded || c.classList.contains('active');
+				c.classList.toggle('is-hidden', !keepVisible);
+			}
+			const hiddenCount = extraChips.filter((c) => c.classList.contains('is-hidden')).length;
+			moreBtn.textContent = tagsExpanded ? '收起标签' : `+${hiddenCount} 更多`;
+			moreBtn.style.display = !tagsExpanded && hiddenCount === 0 ? 'none' : '';
+			moreBtn.setAttribute('aria-expanded', tagsExpanded ? 'true' : 'false');
+		};
+		syncMore();
+		moreBtn.addEventListener('click', () => {
+			tagsExpanded = !tagsExpanded;
+			syncMore();
+		});
+		tagsWrap.appendChild(moreBtn);
 	}
 
 	function itemTags(it: HTMLElement): string[] {

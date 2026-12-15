@@ -1,123 +1,864 @@
 ---
+// 详情页共用布局（works / map / notes 三类集合）：卷宗骨架 × 航图视觉。
+// 左 292px 常驻卷宗栏（编号 / 字数 / 标签 / 目录 / 上下篇），右正文 720px + 200px 自动页边注。
+// 页面只需传：post（含 body）、headings、number、prev/next、related。
 import { Image } from 'astro:assets';
-import type { CollectionEntry } from 'astro:content';
 import BaseHead from '../components/BaseHead.astro';
+import ChartBackdrop from '../components/ChartBackdrop.astro';
 import Footer from '../components/Footer.astro';
-import FormattedDate from '../components/FormattedDate.astro';
 import Header from '../components/Header.astro';
+import {
+	COLLECTION_META,
+	countWords,
+	formatDate,
+	type DetailPost,
+	type Heading,
+	type Neighbor,
+	pad2,
+} from '../components/detail/detail';
 
-type Props = CollectionEntry<'blog'>['data'];
+interface Props {
+	post: DetailPost;
+	headings?: Heading[];
+	number?: number;
+	prev?: Neighbor | null;
+	next?: Neighbor | null;
+	related?: Neighbor[];
+}
 
-const { title, description, pubDate, updatedDate, heroImage, heroStyle, repoUrl } = Astro.props;
+const {
+	post,
+	headings = [],
+	number = 1,
+	prev = null,
+	next = null,
+	related = [],
+} = Astro.props;
+
+const { data, body, collection } = post;
+const { title, description, pubDate, updatedDate, tags, repoUrl, heroImage, heroStyle } = data;
+
+const meta = COLLECTION_META[collection];
+const docCode = `${meta.code}-${pad2(number)}`;
+const wordCount = countWords(body);
+const wordLabel = `约 ${wordCount.toLocaleString('en-US')} 字`;
+const toc = headings.filter((h) => h.depth === 2);
+
+const wideHero = heroStyle !== 'icon' && heroImage ? heroImage : null;
+const iconHero = heroStyle === 'icon' && heroImage ? heroImage : null;
+
+const plateWidth = 1200;
+const plateHeight = wideHero ? Math.round((plateWidth * wideHero.height) / wideHero.width) : 0;
+
+// hero 图版与正文图组重复时，正文里那张同图会被隐藏（覆盖卷宗式顶部图版，不重复占版面）
+const heroStem = wideHero ? ((wideHero.src.split('/').pop() ?? '').split('.')[0] ?? '') : '';
+const bodyImageStems = Array.from(
+	// eslint-disable-next-line no-useless-escape
+	(body ?? '').matchAll(/!\[[^\]]*\]\(([^)\s]+)\)/g),
+).map((m) => (m[1].split('/').pop() ?? '').split('.')[0] ?? '');
+const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '';
 ---
 
 <html lang="zh-CN">
 	<head>
 		<BaseHead title={title} description={description} />
-		<style>
-			main {
-				width: calc(100% - 2em);
-				max-width: 100%;
-				margin: 0;
-			}
-			.hero-image {
-				width: 100%;
-			}
-			.hero-image img {
-				display: block;
-				margin: 0 auto;
-				border-radius: 12px;
-				box-shadow: var(--box-shadow);
-			}
-			/* 图标型头图：按方形原比例居中显示，别拉成 2:1 */
-			.hero-image.is-icon {
-				margin-top: 1.2em;
-			}
-			.hero-image.is-icon img {
-				width: 132px;
-				height: auto;
-				border-radius: 0;
-				box-shadow: none;
-			}
-			.prose {
-				width: 720px;
-				max-width: calc(100% - 2em);
-				margin: auto;
-				padding: 1em;
-				color: rgb(var(--gray-dark));
-			}
-			.title {
-				margin-bottom: 1em;
-				padding: 1em 0;
-				text-align: center;
-				line-height: 1;
-			}
-			.title h1 {
-				margin: 0 0 0.5em 0;
-			}
-			.date {
-				margin-bottom: 0.5em;
-				color: rgb(var(--gray));
-			}
-			.last-updated-on {
-				font-style: italic;
-			}
-			.repo-link {
-				text-align: center;
-				margin-top: 2.5em;
-				padding-top: 1.5em;
-				border-top: 1px solid rgba(128, 128, 128, 0.25);
-			}
-			.repo-link a {
-				display: inline-block;
-				font-weight: 700;
-				color: var(--accent);
-				text-decoration: none;
-			}
-			.repo-link a:hover {
-				text-decoration: underline;
-			}
-		</style>
 	</head>
 
 	<body>
+		<ChartBackdrop />
 		<Header />
-		<main>
-			<article>
-				<div class={`hero-image${heroStyle === 'icon' ? ' is-icon' : ''}`}>
-					{heroImage &&
-						(heroStyle === 'icon' ? (
-							<Image width={264} height={264} src={heroImage} alt={title} />
-						) : (
-							<Image width={1020} height={510} src={heroImage} alt="" />
-						))}
-				</div>
-				<div class="prose">
-					<div class="title">
-						<div class="date">
-							<FormattedDate date={pubDate} />
+
+		{
+			heroDupStem && (
+				<style
+					is:inline
+					set:html={`.detail-body p:has(> img[src*="${heroDupStem}"]){display:none}`}
+				></style>
+			)
+		}
+
+		<div class="detail-layout">
+			<aside class:list={['detail-rail', toc.length ? 'has-toc' : '']} aria-label="卷宗信息">
+				<div class="detail-rail-head">
+					{
+						iconHero && (
+							<div class="detail-icon">
+								<Image width={256} height={256} src={iconHero} alt={title} />
+							</div>
+						)
+					}
+					<div class="detail-rail-id">
+						<span class="kicker kicker--amber">{meta.label} / {docCode}</span>
+						<h1 class="detail-title">{title}</h1>
+						<div class="detail-meta">
+							<span class="detail-date">
+								<time datetime={pubDate.toISOString()}>{formatDate(pubDate)}</time>
+								<span class="detail-sep" aria-hidden="true"> · </span>{wordLabel}
+							</span>
 							{
-								updatedDate && (
-									<div class="last-updated-on">
-										Last updated on <FormattedDate date={updatedDate} />
-									</div>
+								tags.length > 0 && (
+									<span class="detail-tags">{tags.map((t) => `#${t}`).join(' · ')}</span>
+								)
+							}
+							{
+								related.length > 0 && (
+									<span class="detail-related">
+										相关 ·{' '}
+										{related.map((r, i) => (
+											<>
+												{i > 0 && <span aria-hidden="true"> / </span>}
+												<a href={r.href}>{r.title}</a>
+											</>
+										))}
+									</span>
 								)
 							}
 						</div>
-						<h1>{title}</h1>
-						<hr />
 					</div>
-					<slot />
+				</div>
+
+				{
+					toc.length > 0 && (
+						<nav class="detail-toc" aria-label="本页目录">
+							<span class="kicker">目录 / INDEX</span>
+							<ol>
+								{toc.map((h, i) => (
+									<li>
+										<a
+											href={`#${h.slug}`}
+											class:list={[i === 0 && 'is-active']}
+											aria-current={i === 0 ? 'true' : undefined}
+										>
+											<span class="detail-toc-no">{pad2(i + 1)}</span>
+											<span class="detail-toc-text">{h.text}</span>
+										</a>
+									</li>
+								))}
+							</ol>
+						</nav>
+					)
+				}
+
+				<div class="detail-rail-foot">
+					{prev && (
+						<a class="detail-neighbor" href={prev.href} title={prev.title}>
+							← 上一篇 · {prev.title}
+						</a>
+					)}
+					{next && (
+						<a class="detail-neighbor" href={next.href} title={next.title}>
+							下一篇 · {next.title} →
+						</a>
+					)}
+					<a class="detail-back" href={meta.listHref}>← 返回{meta.label}列表</a>
+				</div>
+			</aside>
+
+			<main class="detail-doc">
+				<div class="detail-doc-inner">
 					{
-						repoUrl && (
-							<p class="repo-link">
-								<a href={repoUrl} target="_blank" rel="noopener">在 GitHub 查看源码 →</a>
-							</p>
+						wideHero && (
+							<figure class="detail-plate">
+								<Image
+									src={wideHero}
+									width={plateWidth}
+									height={plateHeight}
+									alt={title}
+									fit="contain"
+									loading="eager"
+								/>
+								<figcaption class="detail-plate-cap">
+									<span>图版 01</span>
+									<span>数据：站内自制</span>
+									<span>制图：z1lyA</span>
+								</figcaption>
+							</figure>
 						)
 					}
+
+					<article class="detail-body prose" data-hero-dup={heroDupStem || undefined}>
+						<slot />
+					</article>
+
+					<footer class="detail-end">
+						<div class="detail-end-row">
+							{tags.length > 0 && <span>标签 · {tags.join(' / ')}</span>}
+							{
+								updatedDate && (
+									<span>
+										更新于 <time datetime={updatedDate.toISOString()}>{formatDate(updatedDate)}</time>
+									</span>
+								)
+							}
+						</div>
+						<div class="detail-end-row">
+							{repoUrl && (
+								<a class="detail-repo" href={repoUrl} target="_blank" rel="noopener">
+									在 GitHub 查看源码 →
+								</a>
+							)}
+							<a class="detail-back" href={meta.listHref}>← 返回{meta.label}列表</a>
+						</div>
+					</footer>
 				</div>
-			</article>
-		</main>
+			</main>
+		</div>
+
 		<Footer />
+
+		<script>
+			// 详情页增强：h2 章节注记、正文图片包 figure + 编号图注、目录滚动高亮。
+			// 数据全部来自页面本身（标题 / alt / 章节字数），不编造内容。
+			(() => {
+				const article = document.querySelector<HTMLElement>('.detail-body');
+				if (!article || article.dataset.enhanced) return;
+				article.dataset.enhanced = '1';
+
+				const dupStem = article.dataset.heroDup || '';
+				const fmt = (n: number) => n.toLocaleString('en-US');
+
+				// 1. 正文图片：去掉与 hero 图版重复的那张，其余包成 figure 并注「图 0N / alt / 制图」
+				let figNo = 0;
+				for (const img of Array.from(article.querySelectorAll<HTMLImageElement>('img'))) {
+					const src = img.getAttribute('src') || '';
+					if (dupStem && src.includes(dupStem)) {
+						const host = img.closest('p, figure') ?? img;
+						host.remove();
+						continue;
+					}
+					const p = img.parentElement;
+					if (!p || p.tagName !== 'P' || p.textContent?.trim()) continue;
+					const fig = document.createElement('figure');
+					const cap = document.createElement('figcaption');
+					figNo += 1;
+					cap.textContent = `图 ${String(figNo).padStart(2, '0')} / ${
+						(img.getAttribute('alt') || '正文配图').trim() || '正文配图'
+					} / 制图：z1lyA`;
+					p.replaceWith(fig);
+					fig.append(img, cap);
+				}
+
+				// 2. h2 章节注记：每个 h2 后注入「§ 01 · 本节约 N 字」（只有图没有字的章节记「本节 N 幅图」）
+				const heads = Array.from(article.querySelectorAll<HTMLHeadingElement>('h2'));
+				const textTags = new Set(['P', 'UL', 'OL', 'BLOCKQUOTE', 'PRE', 'TABLE', 'DL']);
+				const stats = heads.map((h) => {
+					let chars = 0;
+					let figures = 0;
+					let el = h.nextElementSibling;
+					while (el && el.tagName !== 'H2') {
+						if (el.tagName === 'FIGURE') figures += 1;
+						else if (textTags.has(el.tagName))
+							chars += (el.textContent || '').replace(/\s+/g, '').length;
+						el = el.nextElementSibling;
+					}
+					return { chars, figures };
+				});
+				heads.forEach((h, i) => {
+					const { chars, figures } = stats[i];
+					const label =
+						chars < 10 && figures > 0
+							? `本节 ${figures} 幅图`
+							: `本节约 ${fmt(chars >= 100 ? Math.round(chars / 10) * 10 : chars)} 字`;
+					const note = document.createElement('aside');
+					note.className = 'detail-marg';
+					note.textContent = `§ ${String(i + 1).padStart(2, '0')} · ${label}`;
+					h.insertAdjacentElement('afterend', note);
+				});
+
+				// 3. 目录滚动高亮
+				const tocQueryRoot = article.closest('.detail-layout');
+				const links = new Map<string, HTMLAnchorElement>();
+				tocQueryRoot
+					.closest('.detail-layout')
+					?.querySelectorAll<HTMLAnchorElement>('.detail-toc a')
+					.forEach((a) => {
+						const href = a.getAttribute('href') || '';
+						if (!href.startsWith('#')) return;
+						let id = href.slice(1);
+						try {
+							id = decodeURIComponent(id);
+						} catch {
+							/* keep raw */
+						}
+						links.set(id, a);
+					});
+				const anchors = Array.from(article.querySelectorAll<HTMLHeadingElement>('h2[id]'));
+				if (!links.size || !anchors.length) return;
+
+				// 窄屏横向 TOC：右/左缘渐隐 + 让当前节滚进可视区
+				const tocNav = tocQueryRoot?.querySelector<HTMLElement>('.detail-toc') ?? null;
+				const tocList = tocNav?.querySelector<HTMLOListElement>('ol') ?? null;
+				const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+				if (tocNav && tocList) {
+					const syncFade = () => tocNav.classList.toggle('is-scrolled', tocList.scrollLeft > 8);
+					tocList.addEventListener('scroll', syncFade, { passive: true });
+					syncFade();
+				}
+				const keepTocItemVisible = (a: HTMLAnchorElement) => {
+					if (!tocList) return;
+					if (tocList.scrollWidth <= tocList.clientWidth + 1) return; // 桌面无横滚
+					const listRect = tocList.getBoundingClientRect();
+					const linkRect = a.getBoundingClientRect();
+					const outOfView = linkRect.left < listRect.left + 8 || linkRect.right > listRect.right - 40;
+					if (!outOfView) return;
+					const delta = linkRect.left - listRect.left - (listRect.width - linkRect.width) / 2;
+					tocList.scrollTo({
+						left: tocList.scrollLeft + delta,
+						behavior: reduceMotion ? 'auto' : 'smooth',
+					});
+				};
+
+				let ticking = false;
+				let activeId = '';
+				const update = () => {
+					ticking = false;
+					const line = 96;
+					let active = anchors[0];
+					for (const h of anchors) {
+						if (h.getBoundingClientRect().top <= line) active = h;
+						else break;
+					}
+					if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 4) {
+						active = anchors[anchors.length - 1];
+					}
+					for (const [id, a] of links) {
+						const on = id === active.id;
+						a.classList.toggle('is-active', on);
+						if (on) a.setAttribute('aria-current', 'true');
+						else a.removeAttribute('aria-current');
+					}
+					if (active.id !== activeId) {
+						activeId = active.id;
+						const link = links.get(active.id);
+						if (link) keepTocItemVisible(link);
+					}
+				};
+				const request = () => {
+					if (ticking) return;
+					ticking = true;
+					requestAnimationFrame(update);
+				};
+				window.addEventListener('scroll', request, { passive: true });
+				window.addEventListener('resize', request);
+				update();
+			})();
+		</script>
 	</body>
 </html>
+
+<style is:global>
+	/* —— 详情页：卷宗栏 + 正文 + 页边注 —— */
+	.detail-layout {
+		position: relative;
+		z-index: 1;
+		display: grid;
+		grid-template-columns: 292px minmax(0, 1fr);
+		align-items: start;
+		padding-top: var(--header-h);
+	}
+
+	/* 左：卷宗栏 */
+	.detail-rail {
+		position: sticky;
+		top: var(--header-h);
+		height: calc(100vh - var(--header-h));
+		display: flex;
+		flex-direction: column;
+		padding: 34px 28px 26px;
+		overflow: hidden;
+		background: var(--panel);
+		border-right: 1px solid var(--line);
+	}
+
+	.detail-rail-head {
+		flex: 0 0 auto;
+		min-height: 0;
+	}
+
+	.detail-icon {
+		width: 132px;
+		height: 132px;
+		margin: 0 0 22px;
+		border: 1px solid var(--line);
+	}
+
+	.detail-icon img {
+		display: block;
+		width: 100%;
+		height: 100%;
+		object-fit: contain;
+	}
+
+	.detail-rail-id {
+		min-width: 0;
+	}
+
+	.detail-title {
+		margin: 14px 0 0;
+		font-family: var(--serif);
+		font-size: 26px;
+		font-weight: 500;
+		line-height: 1.42;
+		letter-spacing: 0.02em;
+		/* 292px 栏里的长题名：优先均分断行，避免「本地」被拆后留单字孤行 */
+		text-wrap: balance;
+		line-break: strict;
+		overflow-wrap: break-word;
+	}
+
+	.detail-meta {
+		display: flex;
+		flex-direction: column;
+		gap: 2px;
+		margin-top: 18px;
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 1.9;
+		letter-spacing: 0.06em;
+		color: var(--dim);
+	}
+
+	.detail-meta a {
+		color: var(--dim);
+		border-bottom: 1px solid var(--line-soft);
+		transition: color 0.18s ease, border-color 0.18s ease;
+	}
+
+	.detail-meta a:hover {
+		color: var(--amber);
+		border-bottom-color: rgba(242, 181, 68, 0.5);
+	}
+
+	.detail-tags {
+		color: var(--dim);
+	}
+
+	.detail-related {
+		color: var(--faint);
+	}
+
+	/* 目录：左 1px 线，当前节 amber */
+	.detail-toc {
+		flex: 1 1 auto;
+		min-height: 0;
+		margin-top: 26px;
+		padding-top: 16px;
+		overflow-y: auto;
+		overscroll-behavior: contain;
+		border-top: 1px solid var(--line);
+		scrollbar-width: thin;
+	}
+
+	.detail-toc .kicker {
+		margin-bottom: 12px;
+		color: var(--faint);
+	}
+
+	.detail-toc ol {
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	.detail-toc li {
+		margin: 0;
+	}
+
+	.detail-toc a {
+		display: flex;
+		gap: 9px;
+		align-items: baseline;
+		padding: 5px 0 5px 10px;
+		border-left: 1px solid var(--line);
+		font-size: 12.5px;
+		line-height: 1.6;
+		color: var(--dim);
+		transition: color 0.18s ease, border-color 0.18s ease;
+	}
+
+	.detail-toc a:hover {
+		color: var(--text);
+	}
+
+	.detail-toc a.is-active {
+		color: var(--amber);
+		border-left-color: var(--amber);
+	}
+
+	.detail-toc-no {
+		flex: 0 0 auto;
+		font-family: var(--mono);
+		font-size: 11px;
+		letter-spacing: 0.06em;
+		color: var(--faint);
+	}
+
+	.detail-toc a.is-active .detail-toc-no {
+		color: var(--amber);
+	}
+
+	/* 栏底：上一/下一篇 + 返回列表 */
+	.detail-rail-foot {
+		flex: 0 0 auto;
+		display: flex;
+		flex-direction: column;
+		gap: 7px;
+		margin-top: 22px;
+		padding-top: 16px;
+		border-top: 1px solid var(--line);
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 1.7;
+		letter-spacing: 0.04em;
+	}
+
+	.detail-rail:not(.has-toc) .detail-rail-foot {
+		margin-top: auto;
+	}
+
+	.detail-rail-foot a {
+		display: block;
+		min-width: 0;
+		overflow: hidden;
+		white-space: nowrap;
+		text-overflow: ellipsis;
+		color: var(--faint);
+		transition: color 0.18s ease;
+	}
+
+	.detail-rail-foot a:hover {
+		color: var(--amber);
+	}
+
+	.detail-rail-foot .detail-back {
+		color: var(--dim);
+	}
+
+	/* 右：正文列 */
+	.detail-doc {
+		min-width: 0;
+		padding: 46px 40px 96px;
+	}
+
+	.detail-doc-inner {
+		width: 100%;
+		max-width: 952px;
+		margin: 0 auto;
+	}
+
+	/* hero 图版（wide） */
+	.detail-plate {
+		margin: 0;
+	}
+
+	.detail-plate img {
+		display: block;
+		width: 100%;
+		height: auto;
+		object-fit: contain;
+		border: 1px solid var(--line);
+	}
+
+	.detail-plate-cap {
+		display: flex;
+		flex-wrap: wrap;
+		justify-content: space-between;
+		gap: 6px 20px;
+		margin-top: 12px;
+		padding-top: 10px;
+		border-top: 1px solid var(--line-soft);
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 1.8;
+		letter-spacing: 0.08em;
+		color: var(--faint);
+	}
+
+	.detail-plate + .detail-body {
+		margin-top: 46px;
+	}
+
+	.detail-body {
+		position: relative;
+		max-width: 720px;
+		min-width: 0;
+	}
+
+	/* 首段即 lead：宋体 21 / 1.9 */
+	.detail-body > p:first-child {
+		margin: 0 0 1.7em;
+		font-family: var(--serif);
+		font-size: 21px;
+		line-height: 1.9;
+		color: rgba(232, 238, 244, 0.92);
+	}
+
+	/* 页边注：Tufte 式右浮动，浮出正文列 200px（右侧留 232px 为 200 + 32 间距） */
+	.detail-body .detail-marg,
+	.detail-body aside.marg {
+		float: right;
+		clear: right;
+		width: 200px;
+		margin: 0 -232px 24px 0;
+		padding-top: 10px;
+		border-top: 1px solid var(--line);
+		font-family: var(--sans);
+		font-size: 11.5px;
+		line-height: 1.8;
+		letter-spacing: 0.02em;
+		color: var(--faint);
+	}
+
+	.detail-body figure {
+		clear: both;
+	}
+
+	.detail-body figure img,
+	.detail-plate img {
+		object-fit: contain;
+	}
+
+	.detail-body figure figcaption {
+		margin-top: 10px;
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 1.8;
+		letter-spacing: 0.08em;
+		color: var(--faint);
+	}
+
+	/* 结尾：标签 / 更新 / 源码 / 返回 */
+	.detail-end {
+		display: flex;
+		flex-direction: column;
+		gap: 10px;
+		max-width: 720px;
+		margin-top: 56px;
+		padding-top: 20px;
+		border-top: 1px solid var(--line);
+		font-family: var(--mono);
+		font-size: 11px;
+		line-height: 1.8;
+		letter-spacing: 0.06em;
+		color: var(--faint);
+	}
+
+	.detail-end-row {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: baseline;
+		justify-content: space-between;
+		gap: 6px 24px;
+	}
+
+	.detail-end a {
+		color: var(--dim);
+		border-bottom: 1px solid var(--line-soft);
+		transition: color 0.18s ease, border-color 0.18s ease;
+	}
+
+	.detail-end a:hover {
+		color: var(--amber);
+		border-bottom-color: rgba(242, 181, 68, 0.5);
+	}
+
+	.detail-end .detail-repo {
+		color: var(--text);
+		border-bottom-color: rgba(232, 238, 244, 0.3);
+	}
+
+	/* —— 窄桌面 / 平板：页边注改为行内 —— */
+	@media (max-width: 1319px) {
+		.detail-doc {
+			padding: 40px 32px 88px;
+		}
+
+		.detail-doc-inner {
+			max-width: 720px;
+		}
+
+		.detail-body {
+			max-width: 100%;
+		}
+
+		.detail-body .detail-marg,
+		.detail-body aside.marg {
+			float: none;
+			width: auto;
+			margin: 0 0 22px;
+			padding: 10px 0 0;
+		}
+	}
+
+	/* —— ≤980：卷宗栏折叠为顶部条，TOC 横滚，正文单列 —— */
+	@media (max-width: 980px) {
+		.detail-layout {
+			grid-template-columns: minmax(0, 1fr);
+		}
+
+		.detail-rail {
+			position: static;
+			height: auto;
+			padding: 24px 24px 16px;
+			overflow: visible;
+			border-right: 0;
+			border-bottom: 1px solid var(--line);
+		}
+
+		.detail-rail-head {
+			display: flex;
+			gap: 16px;
+			align-items: flex-start;
+		}
+
+		.detail-icon {
+			flex: 0 0 auto;
+			width: 64px;
+			height: 64px;
+			margin: 0;
+		}
+
+		.detail-title {
+			margin-top: 8px;
+			font-size: 21px;
+			line-height: 1.45;
+		}
+
+		.detail-meta {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 2px 16px;
+			margin-top: 10px;
+		}
+
+		.detail-toc {
+			flex: 0 0 auto;
+			margin-top: 18px;
+			padding-top: 13px;
+			overflow: visible;
+		}
+
+		.detail-toc .kicker {
+			display: none;
+		}
+
+		.detail-toc ol {
+			display: flex;
+			gap: 18px;
+			overflow-x: auto;
+			padding-bottom: 4px;
+			scrollbar-width: none;
+			/* 右缘渐隐，提示还能横滚（桌面不生效） */
+			-webkit-mask-image: linear-gradient(
+				to right,
+				#000 0,
+				#000 calc(100% - 40px),
+				transparent 100%
+			);
+			mask-image: linear-gradient(to right, #000 0, #000 calc(100% - 40px), transparent 100%);
+		}
+
+		.detail-toc.is-scrolled ol {
+			-webkit-mask-image: linear-gradient(
+				to right,
+				transparent 0,
+				#000 28px,
+				#000 calc(100% - 40px),
+				transparent 100%
+			);
+			mask-image: linear-gradient(
+				to right,
+				transparent 0,
+				#000 28px,
+				#000 calc(100% - 40px),
+				transparent 100%
+			);
+		}
+
+		.detail-toc ol::-webkit-scrollbar {
+			display: none;
+		}
+
+		.detail-toc li {
+			flex: 0 0 auto;
+		}
+
+		.detail-toc a {
+			padding: 4px 0;
+			border-left: 0;
+			border-bottom: 1px solid transparent;
+			white-space: nowrap;
+		}
+
+		.detail-toc a.is-active {
+			border-bottom-color: var(--amber);
+		}
+
+		/* 返回 / 上下一篇各自占一行，避免窄屏出现「→ ←」粘连 */
+		.detail-rail-foot {
+			flex-direction: column;
+			gap: 8px;
+			margin-top: 16px;
+			padding-top: 13px;
+		}
+
+		.detail-rail-foot a {
+			max-width: 100%;
+		}
+
+		.detail-rail-foot .detail-back {
+			padding-top: 2px;
+		}
+
+		.detail-doc {
+			padding: 32px 24px 80px;
+		}
+
+		.detail-plate + .detail-body {
+			margin-top: 36px;
+		}
+	}
+
+	/* —— ≤560：页边距 20 —— */
+	@media (max-width: 560px) {
+		.detail-rail {
+			padding: 20px 20px 14px;
+		}
+
+		.detail-doc {
+			padding: 26px 20px 72px;
+		}
+
+		.detail-title {
+			font-size: 19px;
+		}
+
+		.detail-icon {
+			width: 52px;
+			height: 52px;
+		}
+
+		.detail-body > p:first-child {
+			font-size: 18px;
+		}
+
+		/* 390：图版与图注之间、图注与正文之间各留一口气 */
+		.detail-plate-cap {
+			margin-top: 14px;
+			padding-top: 12px;
+			gap: 4px 14px;
+		}
+
+		.detail-plate + .detail-body {
+			margin-top: 44px;
+		}
+
+		.detail-body figure figcaption {
+			margin-top: 12px;
+		}
+
+		.detail-end-row {
+			gap: 6px 16px;
+		}
+	}
+</style>

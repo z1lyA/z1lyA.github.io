@@ -1,0 +1,960 @@
+/*
+  列表 / 动态 / 关于：航图语言页面级样式。
+  依赖 global.css 的令牌与工具类（--void/--panel/--text/--dim/--faint/--line 系列/--amber/--mono/--serif）。
+  约定：圆角 0；无阴影 / 玻璃 / 发光；强调色只用 --amber；等宽只给日期、编号、标签、图号。
+*/
+
+/* ———————— 页头（.page-head 的列表页修饰） ———————— */
+.list-head {
+	align-items: flex-end;
+	gap: 24px 40px;
+	padding-bottom: 22px;
+}
+
+.list-head-main {
+	display: flex;
+	flex-direction: column;
+	gap: 12px;
+	min-width: 0;
+}
+
+.list-head h1 {
+	letter-spacing: 0.04em;
+}
+
+.head-meta {
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.9;
+	letter-spacing: 0.12em;
+	color: var(--dim);
+	text-align: right;
+}
+
+.head-meta b {
+	font-weight: 400;
+	color: var(--text);
+}
+
+/* 列表控件与页头共用一条分隔线：去掉控件自带的顶线，避免双线 */
+.listing-controls {
+	margin: 0 0 4px;
+	padding: 18px 0 16px;
+	border-top: 0;
+}
+
+.listing-meta {
+	margin: 0 0 26px;
+}
+
+/* ———————— works：图版网格 ———————— */
+.works-grid {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: 1px;
+	background: var(--line);
+	border: 1px solid var(--line);
+}
+
+.work-cell {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	background: var(--void);
+	color: var(--text);
+}
+
+.work-plate {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 16 / 10;
+	padding: 36px 28px 26px;
+	background: var(--panel);
+	border-bottom: 1px solid var(--line-soft);
+	overflow: hidden;
+}
+
+.work-no {
+	position: absolute;
+	top: 12px;
+	left: 14px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1;
+	letter-spacing: 0.14em;
+	color: var(--faint);
+	transition: color 0.18s ease;
+}
+
+.work-plate img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+/* 图标型头图（heroStyle=icon）：不裁切、居中留白、像素画不过度平滑 */
+.work-plate img.is-icon {
+	width: auto;
+	height: auto;
+	max-width: 124px;
+	max-height: 124px;
+	image-rendering: pixelated;
+}
+
+/* 无头图的项目：不做空白盒，改成航图「图版」符号（1px 内框 + 角标 + 十字准线 + 类别/仓库名层级）。
+   只用真实信息（title 编号 / repoUrl 的 host 与 owner+repo），不加渐变、发光、阴影、圆角。 */
+.work-plate.is-blank {
+	padding: 34px 24px 30px;
+}
+
+.work-plate.is-blank .work-no {
+	top: 18px;
+	left: 18px;
+	z-index: 2;
+}
+
+/* 图版内框 + 对角角标（右上 / 左下） */
+.plate-inner {
+	position: absolute;
+	inset: 12px;
+	border: 1px solid var(--line-soft);
+	pointer-events: none;
+}
+
+.plate-inner::before,
+.plate-inner::after {
+	content: '';
+	position: absolute;
+	width: 12px;
+	height: 12px;
+	border-color: var(--line);
+	border-style: solid;
+}
+
+.plate-inner::before {
+	top: -1px;
+	right: -1px;
+	border-width: 1px 1px 0 0;
+}
+
+.plate-inner::after {
+	bottom: -1px;
+	left: -1px;
+	border-width: 0 0 1px 1px;
+}
+
+/* 中心「测量标」：1px 十字 + 圆环 + 中点 */
+.plate-target {
+	position: relative;
+	display: block;
+	width: 132px;
+	height: 132px;
+}
+
+.plate-target-ring {
+	position: absolute;
+	inset: 20px;
+	border: 1px solid var(--line);
+	border-radius: 50%;
+	transition: border-color 0.18s ease;
+}
+
+.plate-target-h,
+.plate-target-v {
+	position: absolute;
+	background: var(--line);
+	transition: background 0.18s ease;
+}
+
+.plate-target-h {
+	top: 50%;
+	left: -14px;
+	right: -14px;
+	height: 1px;
+}
+
+.plate-target-v {
+	top: -14px;
+	bottom: -14px;
+	left: 50%;
+	width: 1px;
+}
+
+.plate-target-dot {
+	position: absolute;
+	top: 50%;
+	left: 50%;
+	width: 5px;
+	height: 5px;
+	margin: -2.5px 0 0 -2.5px;
+	background: var(--line-strong);
+}
+
+/* 类别 / 仓库名层级 */
+.plate-blank-note {
+	position: relative;
+	z-index: 1;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 16px;
+}
+
+.plate-label {
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	gap: 6px;
+	max-width: 100%;
+	text-align: center;
+}
+
+.plate-kicker {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.6;
+	letter-spacing: 0.2em;
+	color: var(--faint);
+	transition: color 0.18s ease;
+}
+
+.plate-repo {
+	overflow: hidden;
+	max-width: 100%;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.7;
+	letter-spacing: 0.08em;
+	color: var(--dim);
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+/* 右下角仓库宿主注记（repoUrl 的 host） */
+.plate-host {
+	position: absolute;
+	right: 18px;
+	bottom: 16px;
+	z-index: 1;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.4;
+	letter-spacing: 0.14em;
+	color: var(--faint);
+}
+
+.work-body {
+	display: flex;
+	flex: 1;
+	flex-direction: column;
+	gap: 10px;
+	padding: 20px 22px 22px;
+}
+
+.work-title {
+	font-family: var(--serif);
+	font-size: 19px;
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+	color: var(--text);
+	transition: color 0.18s ease;
+}
+
+.work-desc {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 3;
+	font-size: 13.5px;
+	line-height: 1.8;
+	color: var(--dim);
+	text-wrap: pretty;
+}
+
+.work-foot {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	margin-top: auto;
+	padding-top: 6px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.7;
+	letter-spacing: 0.06em;
+	color: var(--faint);
+}
+
+.work-tags {
+	color: var(--dim);
+	overflow: hidden;
+	text-overflow: ellipsis;
+	white-space: nowrap;
+}
+
+.work-foot time {
+	flex: 0 0 auto;
+	color: var(--dim);
+}
+
+/* hover：只变文字色 / 线色，不上浮、不加阴影 */
+.work-cell:hover .work-no,
+.work-cell:hover .work-title {
+	color: var(--amber);
+}
+
+.work-cell:hover .plate-kicker {
+	color: var(--dim);
+}
+
+.work-cell:hover .plate-target-ring {
+	border-color: var(--line-strong);
+}
+
+.work-cell:hover .plate-target-h,
+.work-cell:hover .plate-target-v {
+	background: var(--line-strong);
+}
+
+/* ———————— map：大图版网格 ———————— */
+.atlas-grid {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	gap: 46px 36px;
+}
+
+.atlas-cell {
+	display: flex;
+	flex-direction: column;
+	min-width: 0;
+	color: var(--text);
+}
+
+.atlas-plate {
+	position: relative;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	aspect-ratio: 4 / 3;
+	padding: 20px;
+	background: var(--panel);
+	border: 1px solid var(--line);
+	overflow: hidden;
+	transition: border-color 0.18s ease;
+}
+
+/* 宽幅横图与 A4 竖幅统一 contain，不裁切 */
+.atlas-plate img {
+	width: 100%;
+	height: 100%;
+	object-fit: contain;
+}
+
+.atlas-cell:hover .atlas-plate {
+	border-color: var(--line-strong);
+}
+
+.atlas-cap {
+	display: flex;
+	align-items: flex-start;
+	justify-content: space-between;
+	gap: 24px;
+	margin-top: 14px;
+	padding-top: 12px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.atlas-cap-main {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+}
+
+.atlas-no {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.6;
+	letter-spacing: 0.14em;
+	color: var(--dim);
+	transition: color 0.18s ease;
+}
+
+.atlas-title {
+	/* 固定两行高度，保证同一行两张图版的 caption 基线一致 */
+	min-height: 3em;
+	font-family: var(--serif);
+	font-size: 20px;
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+	transition: color 0.18s ease;
+}
+
+.atlas-cell:hover .atlas-no,
+.atlas-cell:hover .atlas-title {
+	color: var(--amber);
+}
+
+/* 右对齐注记列：日期 + 标签 */
+.atlas-note {
+	flex: 0 0 auto;
+	max-width: 190px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.9;
+	letter-spacing: 0.06em;
+	color: var(--dim);
+	text-align: right;
+}
+
+.atlas-note time {
+	display: block;
+	color: var(--dim);
+}
+
+/* ———————— blog：卷宗行列表 ———————— */
+.dossier-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+	border-top: 1px solid var(--line);
+}
+
+.dossier-item {
+	border-bottom: 1px solid var(--line-soft);
+}
+
+.dossier-row {
+	position: relative;
+	display: grid;
+	grid-template-columns: minmax(0, 1fr) 96px;
+	gap: 32px;
+	padding: 24px 0 24px 20px;
+	color: var(--text);
+}
+
+/* 悬停：行左侧出现 1px amber 标记 */
+.dossier-row::before {
+	content: '';
+	position: absolute;
+	top: 24px;
+	bottom: 24px;
+	left: 0;
+	width: 1px;
+	background: var(--amber);
+	opacity: 0;
+	transition: opacity 0.18s ease;
+}
+
+.dossier-row:hover::before {
+	opacity: 1;
+}
+
+.dossier-main {
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	min-width: 0;
+}
+
+.dossier-title {
+	font-family: var(--serif);
+	font-size: 19px;
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+}
+
+.dossier-desc {
+	display: -webkit-box;
+	overflow: hidden;
+	-webkit-box-orient: vertical;
+	-webkit-line-clamp: 2;
+	font-size: 13.5px;
+	line-height: 1.8;
+	color: var(--dim);
+	/* 平衡末行长度，避免宽屏下只剩 1–2 字的孤行 */
+	text-wrap: balance;
+}
+
+.dossier-tags {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.7;
+	letter-spacing: 0.06em;
+	color: var(--dim);
+}
+
+.dossier-side {
+	display: flex;
+	flex-direction: column;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.9;
+	letter-spacing: 0.08em;
+	color: var(--dim);
+	text-align: right;
+}
+
+.dossier-side time {
+	color: var(--dim);
+	white-space: nowrap;
+}
+
+.dossier-row:hover .dossier-no {
+	color: var(--amber);
+}
+
+/* ———————— updates：卷宗式时间线 ———————— */
+.log-timeline {
+	margin-top: 10px;
+}
+
+.log-group {
+	margin: 0;
+}
+
+.log-year {
+	display: flex;
+	align-items: baseline;
+	justify-content: space-between;
+	gap: 16px;
+	margin: 0;
+	padding: 38px 0 10px;
+	border-bottom: 1px solid var(--line-soft);
+	font-family: var(--mono);
+	font-size: 12px;
+	font-weight: 400;
+	line-height: 1.6;
+	letter-spacing: 0.24em;
+	color: var(--text);
+}
+
+.log-group:first-child .log-year {
+	padding-top: 12px;
+}
+
+.log-year-count {
+	font-size: 11px;
+	letter-spacing: 0.12em;
+	color: var(--dim);
+}
+
+.log-list {
+	margin: 0;
+	padding: 0;
+	list-style: none;
+}
+
+.log-item {
+	display: grid;
+	grid-template-columns: 104px 1px minmax(0, 1fr);
+	column-gap: 22px;
+}
+
+.log-date {
+	padding-top: 22px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.8;
+	letter-spacing: 0.08em;
+	color: var(--dim);
+	white-space: nowrap;
+}
+
+/* 中间 1px 竖线 + 节点 */
+.log-axis {
+	position: relative;
+	width: 1px;
+	background: var(--line-soft);
+}
+
+.log-node {
+	position: absolute;
+	top: 28px;
+	left: 50%;
+	width: 5px;
+	height: 5px;
+	margin-left: -2.5px;
+	background: var(--void);
+	border: 1px solid var(--line-strong);
+	transition: border-color 0.18s ease, background 0.18s ease;
+}
+
+.log-item.is-latest .log-node {
+	background: var(--amber);
+	border-color: var(--amber);
+}
+
+.log-item:hover .log-node {
+	border-color: var(--amber);
+}
+
+.log-body {
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	min-width: 0;
+	padding: 18px 0 20px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.log-item:first-child .log-body {
+	border-top: 0;
+}
+
+.log-title {
+	font-family: var(--serif);
+	font-size: 17px;
+	font-weight: 500;
+	line-height: 1.5;
+	letter-spacing: 0.02em;
+	color: var(--text);
+	transition: color 0.18s ease;
+}
+
+.log-item:hover .log-title {
+	color: var(--amber);
+}
+
+.log-cat {
+	margin-left: 10px;
+	font-family: var(--mono);
+	font-size: 11px;
+	font-weight: 400;
+	letter-spacing: 0.14em;
+	color: var(--faint);
+	white-space: nowrap;
+}
+
+.log-desc {
+	font-size: 13.5px;
+	line-height: 1.8;
+	color: var(--dim);
+	/* 平衡末行长度，避免宽屏下只剩 1–2 字的孤行 */
+	text-wrap: balance;
+}
+
+.log-tags {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.7;
+	letter-spacing: 0.06em;
+	color: var(--dim);
+}
+
+.log-item.is-hidden {
+	display: none;
+}
+
+.log-more-wrap {
+	margin-top: 34px;
+	padding-top: 22px;
+	border-top: 1px solid var(--line-soft);
+}
+
+.log-more {
+	padding: 8px 16px;
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.5;
+	letter-spacing: 0.1em;
+	color: var(--dim);
+	background: transparent;
+	border: 1px solid var(--line);
+	border-radius: 0;
+	cursor: pointer;
+	transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.log-more:hover {
+	color: var(--amber);
+	border-color: rgba(242, 181, 68, 0.5);
+}
+
+.log-more.is-expanded {
+	color: var(--faint);
+}
+
+/* ———————— about：航图注记表 ———————— */
+/* 2×2 注记版式：01/03 在左栏、02/04 在右栏，让右半页也承载信息，避免重心全挤在左半 */
+.anno-groups {
+	display: grid;
+	grid-template-columns: repeat(2, minmax(0, 1fr));
+	column-gap: 72px;
+	row-gap: 44px;
+	margin-top: 36px;
+}
+
+.anno-group {
+	margin: 0;
+	padding: 0;
+	min-width: 0;
+}
+
+.anno-group-title {
+	display: flex;
+	align-items: baseline;
+	gap: 12px;
+	margin: 0;
+	padding-bottom: 10px;
+	border-bottom: 1px solid var(--line);
+	font-family: var(--mono);
+	font-size: 11px;
+	font-weight: 400;
+	line-height: 1.8;
+	letter-spacing: 0.18em;
+	color: var(--dim);
+}
+
+.anno-group-title .anno-name {
+	min-width: 0;
+}
+
+.anno-idx {
+	color: var(--faint);
+}
+
+.anno-table {
+	margin: 0;
+}
+
+.anno-row {
+	display: grid;
+	grid-template-columns: 76px minmax(0, 1fr);
+	gap: 16px;
+	padding: 12px 0;
+	border-bottom: 1px solid var(--line-soft);
+}
+
+.anno-row dt {
+	font-family: var(--mono);
+	font-size: 11px;
+	line-height: 1.9;
+	letter-spacing: 0.12em;
+	color: var(--dim);
+	text-align: right;
+}
+
+.anno-row dd {
+	margin: 0;
+	font-size: 14px;
+	line-height: 1.8;
+	color: var(--text);
+}
+
+.anno-row dd a {
+	color: var(--text);
+	border-bottom: 1px solid rgba(242, 181, 68, 0.4);
+	transition: color 0.18s ease, border-color 0.18s ease;
+}
+
+.anno-row dd a:hover {
+	color: var(--amber);
+	border-bottom-color: var(--amber);
+}
+
+/* ———————— 响应式 ———————— */
+@media (max-width: 1100px) {
+	.works-grid {
+		grid-template-columns: repeat(2, minmax(0, 1fr));
+	}
+
+	.atlas-grid {
+		gap: 36px 26px;
+	}
+
+	.atlas-note {
+		max-width: 160px;
+	}
+}
+
+@media (max-width: 720px) {
+	.list-head {
+		padding-bottom: 18px;
+	}
+
+	.head-meta {
+		flex-direction: row;
+		flex-wrap: wrap;
+		gap: 4px 16px;
+		text-align: left;
+	}
+
+	/* 标签条已有 +N 更多折叠，窄屏直接自然换行避免半个词被横向裁断 */
+	.tag-filters {
+		flex-wrap: wrap;
+		width: 100%;
+		gap: 6px;
+	}
+
+	.tag-chip {
+		flex: 0 0 auto;
+	}
+
+	.listing-reset {
+		margin-left: 0;
+	}
+
+	.works-grid {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.work-plate {
+		aspect-ratio: 16 / 9;
+		padding: 30px 20px 22px;
+	}
+
+	.work-plate.is-blank {
+		aspect-ratio: auto;
+		min-height: 204px;
+		padding: 24px 20px 36px;
+	}
+
+	.plate-blank-note {
+		gap: 12px;
+	}
+
+	.plate-target {
+		width: 88px;
+		height: 88px;
+	}
+
+	.work-plate img.is-icon {
+		max-width: 104px;
+		max-height: 104px;
+	}
+
+	.work-body {
+		padding: 16px 18px 20px;
+	}
+
+	.atlas-grid {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 34px;
+	}
+
+	.atlas-plate {
+		padding: 12px;
+	}
+
+	.atlas-cap {
+		flex-direction: column;
+		gap: 8px;
+	}
+
+	.atlas-note {
+		max-width: none;
+		text-align: left;
+	}
+
+	.atlas-note time {
+		display: inline;
+	}
+
+	.atlas-note span {
+		display: block;
+	}
+
+	.dossier-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 12px;
+		padding: 20px 0 20px 16px;
+	}
+
+	.dossier-row::before {
+		top: 20px;
+		bottom: 20px;
+	}
+
+	.dossier-side {
+		flex-direction: row;
+		justify-content: space-between;
+		gap: 12px;
+		text-align: left;
+	}
+
+	.log-item {
+		display: block;
+		position: relative;
+		padding-left: 18px;
+	}
+
+	.log-list {
+		margin-left: 2px;
+		border-left: 1px solid var(--line-soft);
+	}
+
+	.log-date {
+		padding-top: 0;
+		margin-bottom: 6px;
+	}
+
+	.log-axis {
+		display: none;
+	}
+
+	.log-item::before {
+		content: '';
+		position: absolute;
+		top: 8px;
+		left: -18px;
+		width: 5px;
+		height: 5px;
+		transform: translateX(-50%);
+		background: var(--void);
+		border: 1px solid var(--line-strong);
+	}
+
+	.log-item.is-latest::before {
+		background: var(--amber);
+		border-color: var(--amber);
+	}
+
+	.log-body {
+		padding: 6px 0 18px;
+		border-top: 0;
+	}
+
+	.log-item + .log-item {
+		margin-top: 8px;
+	}
+
+	.anno-groups {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 34px;
+		margin-top: 28px;
+	}
+
+	.anno-row {
+		grid-template-columns: minmax(0, 1fr);
+		gap: 4px;
+		padding: 12px 0;
+	}
+
+	.anno-row dt {
+		text-align: left;
+	}
+}
+
+/* 平板：注记表仍是两栏，但收窄栏间距；接近手机宽度时改单栏 */
+@media (max-width: 1080px) {
+	.anno-groups {
+		column-gap: 48px;
+	}
+}
+
+@media (max-width: 860px) {
+	.anno-groups {
+		grid-template-columns: minmax(0, 1fr);
+		row-gap: 34px;
+		margin-top: 28px;
+	}
+}
