@@ -23,8 +23,8 @@ export const HERO_CLUSTERS: Record<string, HeroCluster[]> = {
 	nightlight: [
 		{
 			label: '广佛核心',
-			note: '以广州—佛山连片建成区为研究原点，聚焦城市形态、功能混合与空间治理。',
-			href: '/map/thesis-guangzhou/',
+			note: '以广州—佛山连片建成区为研究原点，聚焦城市形态、功能混合与可解释 GNN。',
+			href: '/works/como-extraction/',
 			x: 41.6,
 			y: 30.9,
 		},

@@ -8,25 +8,19 @@ import PageHead from '../components/listing/PageHead.astro';
 import { SITE_DESCRIPTION } from '../consts';
 import '../styles/listing-pages.css';
 
-// 动态：全站内容按时间倒序混排（项目 / 地图 / 笔记），按年份分组为「卷宗式时间线」。
-const mapPosts = await getCollection('map');
+// 动态：全站内容按时间倒序混排（项目 / 笔记），按年份分组为「卷宗式时间线」。
 const worksPosts = await getCollection('works');
 const notesPosts = await getCollection('notes');
-const posts = [...mapPosts, ...worksPosts, ...notesPosts].sort(
+const posts = [...worksPosts, ...notesPosts].sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
 );
 
 type Post = (typeof posts)[number];
 
 const urlFor = (post: Post) =>
-	post.collection === 'notes'
-		? `/blog/${post.id}/`
-		: post.collection === 'map'
-			? `/map/${post.id}/`
-			: `/works/${post.id}/`;
+	post.collection === 'notes' ? `/blog/${post.id}/` : `/works/${post.id}/`;
 
-const catName = (post: Post) =>
-	post.collection === 'notes' ? '笔记' : post.collection === 'map' ? '地图' : '项目';
+const catName = (post: Post) => (post.collection === 'notes' ? '笔记' : '项目');
 
 const iso = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -59,7 +53,7 @@ const yearSpan =
 			<PageHead
 				kicker="LOG / CHRONICLE"
 				title="动态"
-				lede="按时间记录的全站更新：项目、地图与笔记混排。默认展示最近动态，点击按钮展开全部。"
+				lede="按时间记录的全站更新：项目与笔记混排。默认展示最近动态，点击按钮展开全部。"
 			>
 				<div slot="meta" class="head-meta">
 					<b>共 {String(posts.length).padStart(2, '0')} 条记录</b>

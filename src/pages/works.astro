@@ -10,7 +10,7 @@ import PageHead from '../components/listing/PageHead.astro';
 import { SITE_DESCRIPTION } from '../consts';
 import '../styles/listing-pages.css';
 
-// 项目页：集合 works 即「项目」（代码项目等做出来的东西）。地图作品请前往「地图」页（/map）。
+// 项目页：集合 works 即「项目」（代码项目等做出来的东西）。
 // 结构：页头注记 + 搜索/标签/分页（src/scripts/listing.ts）+ 3 列图版网格。
 const posts = (await getCollection('works')).sort(
 	(a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf(),
@@ -47,7 +47,7 @@ const cards = posts.map((post, i) => ({ post, no: pad2(i + 1), repo: repoParts(p
 			<PageHead
 				kicker="WORKS / INDEX"
 				title="项目"
-				lede="做出来的代码项目：桌面应用、小工具、科研技能箱。地图作品请前往「地图」。"
+				lede="做出来的代码项目：桌面应用、小工具、科研技能箱与空间分析框架。"
 			>
 				<div slot="meta" class="head-meta">
 					<b>收录 {pad2(posts.length)} 项</b>

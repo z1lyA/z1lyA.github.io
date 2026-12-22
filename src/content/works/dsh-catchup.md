@@ -4,6 +4,7 @@ description: 'DeepSeek Harness 侧边栏插件：鼠标停在会话行超过 300
 pubDate: 2026-12-01
 tags: ['DSH', 'Plugin', 'Node.js', 'AI Agent']
 repoUrl: 'https://github.com/z1lyA/dsh-catchup'
+heroImage: ../../assets/works/dsh-catchup.jpg
 ---
 
 > 鼠标停在左侧会话行上，读三句话，就知道要不要点进去。

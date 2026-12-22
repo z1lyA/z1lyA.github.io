@@ -4,6 +4,7 @@ description: '用 C# WinForms 实现的测量学课程作业：输入分段距�
 pubDate: 2023-11-25
 tags: ['C#', 'WinForms', '测量学']
 repoUrl: 'https://github.com/z1lyA/leveling-adjustment-calc'
+heroImage: ../../assets/works/leveling-adjustment-calc.jpg
 ---
 
 > 一个把测量学课程作业里的「附合水准路线闭合差调整」手算流程，搬进图形界面的小工具。

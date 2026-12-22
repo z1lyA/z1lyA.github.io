@@ -4,6 +4,7 @@ description: 'DSH 只有归档没有删除。这个插件在侧栏加一个「�
 pubDate: 2026-11-03
 tags: ['DSH', 'Plugin', 'Node.js', 'AI Agent']
 repoUrl: 'https://github.com/z1lyA/dsh-session-admin'
+heroImage: ../../assets/works/dsh-session-admin.jpg
 ---
 
 > DSH（DeepSeek Harness）能归档会话，却删不掉。这个插件把「批量取消归档 + 永久删除」做成一个独立的侧栏页面，并把所有边界条件写成显式规则。

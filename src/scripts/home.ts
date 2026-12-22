@@ -115,8 +115,10 @@ function init(stage: HTMLElement): void {
 		const rect = coverRect(current.width, current.height);
 		const x = rect.x + (cluster.x / 100) * rect.w;
 		const y = rect.y + (cluster.y / 100) * rect.h;
-		// 保证标注和它的文字始终落在视口内（宽幅图竖屏时尤其需要）
-		return { x: clamp(x, 28, vw - 132), y: clamp(y, 96, vh - 104) };
+		// 保证标注和它的文字始终落在视口内（宽幅图竖屏时尤其需要）；
+		// 窄屏底部有较高的 .statement 站名块，额外留出安全区避免与 h1 重叠
+		const maxY = vw <= 720 ? Math.max(180, vh - 280) : vh - 104;
+		return { x: clamp(x, 28, vw - 132), y: clamp(y, 96, maxY) };
 	}
 
 	function tierOf(progress: number): number {

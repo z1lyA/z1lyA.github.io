@@ -13,7 +13,7 @@
 	/* 文字三级 */
 	--text: #e8eef4;
 	--dim: rgba(232, 238, 244, 0.65);
-	--faint: rgba(232, 238, 244, 0.50);
+	--faint: rgba(232, 238, 244, 0.58);
 
 	/* 线：结构用 line-soft，分隔用 line，强调用 line-strong */
 	--line: rgba(232, 238, 244, 0.14);
@@ -179,7 +179,7 @@ button {
 	gap: 24px;
 	padding: 0 var(--gutter);
 	border-bottom: 1px solid var(--line-soft);
-	background: rgba(7, 9, 12, 0.62);
+	background: rgba(7, 9, 12, 0.78);
 	-webkit-backdrop-filter: blur(10px) saturate(120%);
 	backdrop-filter: blur(10px) saturate(120%);
 }
@@ -212,7 +212,7 @@ button {
 }
 
 .site-header .nav a {
-	font-size: 12.5px;
+	font-size: 13.5px;
 	letter-spacing: 0.06em;
 	color: var(--dim);
 	transition: color 0.18s ease;
@@ -257,7 +257,7 @@ button {
 		gap: 16px;
 	}
 	.site-header .nav a {
-		font-size: 12px;
+		font-size: 13px;
 	}
 }
 
@@ -274,7 +274,7 @@ button {
 		display: none;
 	}
 	.site-header .nav {
-		gap: 9px;
+		gap: 12px;
 		overflow-x: auto;
 		scrollbar-width: none;
 	}
@@ -283,7 +283,7 @@ button {
 	}
 	.site-header .nav a {
 		flex-shrink: 0;
-		font-size: 11px;
+		font-size: 12.5px;
 	}
 }
 
@@ -496,9 +496,9 @@ button {
 .prose figcaption {
 	margin-top: 10px;
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 12px;
 	line-height: 1.8;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	color: var(--faint);
 }
 
@@ -600,14 +600,18 @@ button {
 
 .listing-search::placeholder {
 	font-family: var(--mono);
-	font-size: 11px;
-	letter-spacing: 0.12em;
+	font-size: 12px;
+	letter-spacing: 0.08em;
 	color: var(--faint);
 }
 
 .listing-search:focus {
-	outline: none;
 	border-bottom-color: var(--amber);
+}
+
+.listing-search:focus-visible {
+	outline: 1px solid var(--amber);
+	outline-offset: 4px;
 }
 
 .tag-filters {
@@ -619,9 +623,9 @@ button {
 .tag-chip {
 	padding: 5px 10px;
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 12px;
 	line-height: 1.5;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	color: var(--faint);
 	background: transparent;
 	border: 1px solid var(--line-soft);
@@ -654,9 +658,9 @@ button {
 	margin-left: auto;
 	padding: 5px 10px;
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 12px;
 	line-height: 1.5;
-	letter-spacing: 0.06em;
+	letter-spacing: 0.05em;
 	color: var(--faint);
 	background: transparent;
 	border: 1px solid transparent;
@@ -678,9 +682,9 @@ button {
 .listing-meta {
 	margin: 0 0 26px;
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 12px;
 	line-height: 1.8;
-	letter-spacing: 0.12em;
+	letter-spacing: 0.1em;
 	color: var(--faint);
 }
 
@@ -713,9 +717,9 @@ button {
 .page-btn {
 	padding: 6px 12px;
 	font-family: var(--mono);
-	font-size: 11px;
+	font-size: 12px;
 	line-height: 1.5;
-	letter-spacing: 0.08em;
+	letter-spacing: 0.06em;
 	color: var(--dim);
 	background: transparent;
 	border: 1px solid var(--line-soft);
@@ -736,8 +740,8 @@ button {
 
 .page-label {
 	font-family: var(--mono);
-	font-size: 11px;
-	letter-spacing: 0.12em;
+	font-size: 12px;
+	letter-spacing: 0.1em;
 	color: var(--faint);
 }
 

@@ -59,6 +59,7 @@ const bodyImageStems = Array.from(
 const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '';
 ---
 
+<!doctype html>
 <html lang="zh-CN">
 	<head>
 		<BaseHead title={title} description={description} />
@@ -269,7 +270,6 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 				const tocQueryRoot = article.closest('.detail-layout');
 				const links = new Map<string, HTMLAnchorElement>();
 				tocQueryRoot
-					.closest('.detail-layout')
 					?.querySelectorAll<HTMLAnchorElement>('.detail-toc a')
 					.forEach((a) => {
 						const href = a.getAttribute('href') || '';
@@ -412,9 +412,9 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		gap: 2px;
 		margin-top: 18px;
 		font-family: var(--mono);
-		font-size: 11px;
-		line-height: 1.9;
-		letter-spacing: 0.06em;
+		font-size: 12px;
+		line-height: 1.85;
+		letter-spacing: 0.04em;
 		color: var(--dim);
 	}
 
@@ -470,7 +470,7 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		align-items: baseline;
 		padding: 5px 0 5px 10px;
 		border-left: 1px solid var(--line);
-		font-size: 12.5px;
+		font-size: 13px;
 		line-height: 1.6;
 		color: var(--dim);
 		transition: color 0.18s ease, border-color 0.18s ease;
@@ -507,9 +507,9 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		padding-top: 16px;
 		border-top: 1px solid var(--line);
 		font-family: var(--mono);
-		font-size: 11px;
+		font-size: 12px;
 		line-height: 1.7;
-		letter-spacing: 0.04em;
+		letter-spacing: 0.03em;
 	}
 
 	.detail-rail:not(.has-toc) .detail-rail-foot {
@@ -568,9 +568,9 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		padding-top: 10px;
 		border-top: 1px solid var(--line-soft);
 		font-family: var(--mono);
-		font-size: 11px;
+		font-size: 12px;
 		line-height: 1.8;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.06em;
 		color: var(--faint);
 	}
 
@@ -603,7 +603,7 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		padding-top: 10px;
 		border-top: 1px solid var(--line);
 		font-family: var(--sans);
-		font-size: 11.5px;
+		font-size: 12px;
 		line-height: 1.8;
 		letter-spacing: 0.02em;
 		color: var(--faint);
@@ -621,9 +621,9 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 	.detail-body figure figcaption {
 		margin-top: 10px;
 		font-family: var(--mono);
-		font-size: 11px;
+		font-size: 12px;
 		line-height: 1.8;
-		letter-spacing: 0.08em;
+		letter-spacing: 0.06em;
 		color: var(--faint);
 	}
 
@@ -637,9 +637,9 @@ const heroDupStem = heroStem && bodyImageStems.includes(heroStem) ? heroStem : '
 		padding-top: 20px;
 		border-top: 1px solid var(--line);
 		font-family: var(--mono);
-		font-size: 11px;
+		font-size: 12px;
 		line-height: 1.8;
-		letter-spacing: 0.06em;
+		letter-spacing: 0.05em;
 		color: var(--faint);
 	}
 

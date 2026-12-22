@@ -4,6 +4,7 @@ description: '用 Python + PyTorch Geometric 实现的城市形态–功能关�
 pubDate: 2026-09-14
 tags: ['Python', 'GNN', '可解释AI', '城市形态']
 repoUrl: 'https://github.com/z1lyA/CoMo_Extraction'
+heroImage: ../../assets/works/como-extraction.jpg
 ---
 
 > 把「城市长什么样」和「城市用来干嘛」的关联交给一个能自我解释的图神经网络 —— 不只给出分类结果，还说清是**哪些形态特征、哪些建筑**在起作用。

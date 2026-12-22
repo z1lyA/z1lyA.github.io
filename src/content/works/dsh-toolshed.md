@@ -5,6 +5,7 @@ pubDate: 2026-11-18
 updatedDate: 2026-12-10
 tags: ['DSH', 'Plugin', 'TypeScript', 'MCP']
 repoUrl: 'https://github.com/z1lyA/dsh-toolshed'
+heroImage: ../../assets/works/dsh-toolshed.jpg
 ---
 
 > **归档说明（2026-12-10，`v2.9.1-final`）**：本项目全部功能已物理并入 [dsh-lifehud 2.0.0](/works/lifehud/)。原数据目录（`~/.dsh/skills`、`~/.dsh/session-admin`、profile 的 `cordis.patch.yml`）一行未动。

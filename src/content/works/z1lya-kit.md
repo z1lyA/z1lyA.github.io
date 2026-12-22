@@ -4,6 +4,7 @@ description: '一套面向科研与自主学习的 AI Agent 技能集合，覆�
 pubDate: 2026-08-02
 tags: ['AI Agent', 'Skills', '科研']
 repoUrl: 'https://github.com/z1lyA/z1lyA-kit'
+heroImage: ../../assets/works/z1lya-kit.jpg
 ---
 
 > 一套可复制到任意 Agent 的技能（skill）集合——把科研学习里反复遇到的任务，沉淀成 Agent 能直接调用的标准流程。
